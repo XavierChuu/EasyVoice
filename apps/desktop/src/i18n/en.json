@@ -912,7 +912,20 @@
       },
       "hint": "Mixes every audible track (M/S, volume, fades). Loudness targets use a −1 dBFS peak ceiling.",
       "titleTrack": "EXPORT TRACK",
-      "titleClip": "EXPORT CLIP"
+      "titleClip": "EXPORT CLIP",
+      "toFile": "Audio file",
+      "toFileDesc": "One mixed file: WAV / MP3 / FLAC",
+      "toNle": "Premiere / After Effects",
+      "toNleDesc": "Mix + per-track stems, XML, AE script, subtitles",
+      "fps": "Frame rate (match your sequence)",
+      "frame": "Frame size",
+      "goNle": "Choose folder & export",
+      "goZip": "Export .zip",
+      "pickFolder": "Choose a folder for the Premiere / After Effects package",
+      "nleTitle": "Export for Premiere / After Effects",
+      "nleDone": "Exported the Premiere / After Effects package · {{count}} stems. See HUONG_DAN.txt in the folder for how to import.",
+      "nleDoneFloat": "Exported the Premiere / After Effects package · {{count}} stems (32-bit float so the loudness target can't clip them). See HUONG_DAN.txt in the folder.",
+      "nleHint": "Every audible track becomes a 48 kHz / 24-bit WAV, all starting at 0, so they line up to the sample. Premiere / DaVinci: File › Import the .xml. After Effects: File › Scripts › Run Script File… and pick the .jsx. The .srt imports straight into Premiere as captions."
     },
     "importing": "Importing audio…",
     "menu": {

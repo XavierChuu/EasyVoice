@@ -1802,6 +1802,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/RenderOp"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NleOp"
                   }
                 ],
                 "discriminator": {
@@ -1816,7 +1819,8 @@
                     "speak": "#/components/schemas/SpeakOp",
                     "silences": "#/components/schemas/SilencesOp",
                     "duck": "#/components/schemas/DuckOp",
-                    "render": "#/components/schemas/RenderOp"
+                    "render": "#/components/schemas/RenderOp",
+                    "nle": "#/components/schemas/NleOp"
                   }
                 },
                 "title": "Req"
@@ -3776,6 +3780,81 @@
         },
         "type": "object",
         "title": "NewProject"
+      },
+      "NleOp": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "nle",
+            "title": "Op"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/EditTimeline"
+          },
+          "outDir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outdir"
+          },
+          "fps": {
+            "type": "string",
+            "enum": [
+              "23.976",
+              "24",
+              "25",
+              "29.97",
+              "30",
+              "50",
+              "59.94",
+              "60"
+            ],
+            "title": "Fps",
+            "default": "30"
+          },
+          "width": {
+            "type": "integer",
+            "maximum": 8192.0,
+            "minimum": 16.0,
+            "title": "Width",
+            "default": 1920
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 8192.0,
+            "minimum": 16.0,
+            "title": "Height",
+            "default": 1080
+          },
+          "targetLufs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetlufs"
+          },
+          "srt": {
+            "type": "boolean",
+            "title": "Srt",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "op",
+          "timeline"
+        ],
+        "title": "NleOp",
+        "description": "Gói cho Premiere / After Effects / Resolve: mix + stem WAV 24-bit, FCP XML, script AE, SRT (services/edit/nle.py)."
       },
       "Profile": {
         "properties": {

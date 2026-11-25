@@ -33,8 +33,9 @@ export type EditTimeline = Pick<EditProject, 'name' | 'tracks' | 'clips' | 'spea
 export type EditSegment = S['Segment'];
 export type EditOp =
   | S['TranscribeOp'] | S['DiarizeOp'] | S['SeparateOp'] | S['FilterOp'] | S['ConvertOp'] | S['RetextOp'] | S['SpeakOp']
-  | S['SilencesOp'] | S['DuckOp'] | S['RenderOp'];
+  | S['SilencesOp'] | S['DuckOp'] | S['RenderOp'] | S['NleOp'];
 export type EditFilter = S['FilterOp']['filter'];
+export type NleFps = S['NleOp']['fps'];
 /** Kết quả (job.result) của từng thao tác Edit Audio — engine trả dạng dữ liệu tự do nên khai báo ở đây. */
 export interface EditOpResult {
   assets?: string[];
@@ -52,6 +53,10 @@ export interface EditOpResult {
   lufs?: number | null;
   peakDb?: number | null;
   durationSec?: number;
+  /** Gói Premiere / After Effects: thư mục đã ghi, số stem, stem phải ghi 32-bit float (chuẩn loudness làm vượt 0 dBFS). */
+  dir?: string;
+  stems?: number;
+  floatStems?: boolean;
 }
 export type Gender = NonNullable<Profile['gender']>;
 /** Thẻ phân loại giọng (giới tính, mã quốc gia ISO, vùng miền). */

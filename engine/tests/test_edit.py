@@ -321,3 +321,62 @@ def test_speaker_model_used_when_installed(state):
 
     assert state.models.get(SPK_KEY).name == "log-mel"
     assert SPEAKER_ID in state.catalog.models and not state.catalog.installed(SPEAKER_ID)
+
+
+def test_nle_package_for_premiere_and_after_effects(edit_client, tmp_path):
+    """Gói Premiere / AE: stem WAV 24-bit cùng độ dài (đúng số khung), cộng lại = bản mix; XML trỏ đúng file; JSX ASCII."""
+    import json
+    import re
+    import xml.etree.ElementTree as ET
+    from pathlib import Path
+    from urllib.parse import unquote
+
+    c = edit_client
+    pid, a, saved = new_project_with_audio(c, tmp_path)
+    run(c, pid, {"op": "transcribe", "assetIds": [a["id"]]})
+    tl = {k: saved[k] for k in ("name", "tracks", "clips", "speakers", "ripple")}
+    tl["name"] = "Phỏng vấn số 1"
+    tl["tracks"] = [{"id": "t1", "name": "Giọng đọc", "gainDb": -3}, {"id": "t2", "name": "Nhạc"},
+                    {"id": "t3", "name": "Tắt", "mute": True}]
+    tl["clips"] = tl["clips"] + [
+        {"id": "c2", "trackId": "t2", "assetId": a["id"], "start": 1.5, "offset": 0.5, "duration": 2.0, "fadeIn": 0.2},
+        {"id": "c3", "trackId": "t3", "assetId": a["id"], "start": 0, "offset": 0, "duration": 1.0}]
+    out = tmp_path / "export"
+    out.mkdir()
+    res = run(c, pid, {"op": "nle", "timeline": tl, "outDir": str(out), "fps": "29.97", "width": 1080, "height": 1920})["result"]
+    d = Path(res["dir"])
+    assert d.parent == out and d.name == "Phong_van_so_1_Evoice" and res["stems"] == 2 and "file" not in res
+    names = sorted(p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file())
+    assert names == ["HUONG_DAN.txt", "Phong_van_so_1.srt", "Phong_van_so_1_AfterEffects.jsx", "Phong_van_so_1_Premiere.xml",
+                     "Phong_van_so_1_mix.wav", "stems/01_Giong_doc.wav", "stems/02_Nhac.wav"]
+    frames = math.ceil(4.0 * 30000 / 1001)  # 4 s ở 29.97 fps
+    mix, sr = sf.read(d / "Phong_van_so_1_mix.wav", dtype="float32")
+    s1, _ = sf.read(d / "stems/01_Giong_doc.wav", dtype="float32")
+    s2, _ = sf.read(d / "stems/02_Nhac.wav", dtype="float32")
+    assert sr == SR and sf.info(str(d / "stems/02_Nhac.wav")).subtype == "PCM_24"
+    assert len(mix) == len(s1) == len(s2) == math.ceil(frames * SR * 1001 / 30000)
+    assert np.max(np.abs(s1 + s2 - mix)) < 1e-4 and np.max(np.abs(s2[: int(1.5 * SR)])) == 0
+    # XML: sequence 29.97 (timebase 30 + NTSC), 1080×1920, hai track trỏ đúng file stem
+    root = ET.parse(d / "Phong_van_so_1_Premiere.xml").getroot()
+    seq = root.find("sequence")
+    assert seq.findtext("name") == "Phỏng vấn số 1" and seq.findtext("duration") == str(frames)
+    assert seq.findtext("rate/timebase") == "30" and seq.findtext("rate/ntsc") == "TRUE"
+    assert seq.findtext("media/video/format/samplecharacteristics/width") == "1080"
+    items = seq.findall("media/audio/track/clipitem")
+    assert [i.findtext("name") for i in items] == ["Giọng đọc", "Nhạc"] and items[0].findtext("out") == str(frames)
+    for i, stem in zip(items, ("01_Giong_doc", "02_Nhac")):
+        url = i.findtext("file/pathurl")
+        assert url.startswith("file:///") and Path(unquote(url[len("file://"):])) == (d / f"stems/{stem}.wav").resolve()
+    # JSX: chỉ ASCII (tiếng Việt thành \u), dữ liệu đúng
+    jsx = (d / "Phong_van_so_1_AfterEffects.jsx").read_text(encoding="utf-8")
+    data = json.loads(re.search(r"var DATA = (\{.*\});", jsx).group(1))
+    assert all(ord(ch) < 128 for ch in jsx.split("var DATA", 1)[1].split("\n", 1)[0])
+    assert data["name"] == "Phỏng vấn số 1" and abs(data["fps"] - 29.97003) < 1e-4 and (data["width"], data["height"]) == (1080, 1920)
+    assert [s["file"] for s in data["stems"]] == ["stems/01_Giong_doc.wav", "stems/02_Nhac.wav"] and data["cues"][0]["text"].startswith("từ0")
+    # Không chọn thư mục (trình duyệt): gói zip để tải; xuất lần hai không ghi đè
+    z = run(c, pid, {"op": "nle", "timeline": tl, "fps": "25", "targetLufs": -16, "srt": False})["result"]
+    assert z["file"] and abs(z["lufs"] - (-16)) < 0.8
+    again = run(c, pid, {"op": "nle", "timeline": tl, "outDir": str(out)})["result"]
+    assert Path(again["dir"]).name == "Phong_van_so_1_Evoice (2)"
+    r = c.post(f"/edit/projects/{pid}/ops", json={"op": "nle", "timeline": tl, "outDir": str(tmp_path / "nope")})
+    assert r.status_code == 400

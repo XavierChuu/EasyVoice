@@ -3,9 +3,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { DictEntry } from '../api/types';
+import type { DictEntry, NleFps } from '../api/types';
 
 export type UiLang = 'vi' | 'en';
+/** Khung hình của gói Premiere / After Effects: 16:9 1080p, dọc 9:16, vuông, 4K. */
+export type NleFrame = '16x9' | '9x16' | '1x1' | '4k';
 
 export interface SettingsState {
   lang: UiLang;
@@ -23,6 +25,9 @@ export interface SettingsState {
   editSnap: boolean;
   /** Edit Audio: tự kéo các clip trên cùng track lại sát nhau sau mỗi thao tác. */
   editCloseGaps: boolean;
+  /** Xuất cho Premiere / After Effects: khung hình/giây và khung hình lần trước (dự án dựng thường giữ cố định). */
+  nleFps: NleFps;
+  nleFrame: NleFrame;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
 }
 
@@ -41,6 +46,8 @@ export const useSettings = create<SettingsState>()(
       rtHotkeys: {},
       editSnap: true,
       editCloseGaps: false,
+      nleFps: '30',
+      nleFrame: '16x9',
       set: (patch) => set(patch),
     }),
     { name: 'ev.settings' },

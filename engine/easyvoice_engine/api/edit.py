@@ -7,6 +7,7 @@ nên chạy ngay cả khi GPU đang bận (vd. đang train)."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Annotated, Literal, Union
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
@@ -125,12 +126,24 @@ class RenderOp(ApiModel):
     srt: bool = False
 
 
+class NleOp(ApiModel):
+    """Gói cho Premiere / After Effects / Resolve: mix + stem WAV 24-bit, FCP XML, script AE, SRT (services/edit/nle.py)."""
+    op: Literal["nle"]
+    timeline: EditTimeline
+    out_dir: str | None = None  # thư mục người dùng chọn (app desktop); None → gói .zip để tải về
+    fps: Literal["23.976", "24", "25", "29.97", "30", "50", "59.94", "60"] = "30"
+    width: int = Field(1920, ge=16, le=8192)
+    height: int = Field(1080, ge=16, le=8192)
+    target_lufs: float | None = None
+    srt: bool = True
+
+
 EditOp = Annotated[Union[TranscribeOp, DiarizeOp, SeparateOp, FilterOp, ConvertOp, RetextOp, SpeakOp, SilencesOp, DuckOp,
-                         RenderOp], Field(discriminator="op")]
-LIGHT = {"filter", "silences", "duck", "render"}
+                         RenderOp, NleOp], Field(discriminator="op")]
+LIGHT = {"filter", "silences", "duck", "render", "nle"}
 LABELS = {"transcribe": "Chép lời", "diarize": "Nhận diện người nói", "separate": "Tách nhạc nền", "filter": "Lọc âm",
           "convert": "Đổi giọng", "retext": "Sửa lời", "speak": "Đọc văn bản", "silences": "Tìm khoảng lặng",
-          "duck": "Hạ nhạc nền", "render": "Xuất file"}
+          "duck": "Hạ nhạc nền", "render": "Xuất file", "nle": "Xuất cho Premiere / After Effects"}
 
 
 @router.get("/edit/projects", response_model=list[EditProjectSummary])
@@ -254,6 +267,8 @@ def run_op(pid: str, req: EditOp, state: EngineState = Depends(get_state)) -> Jo
         raise EngineError("BAD_REQUEST", "chưa chọn đoạn nào")
     if isinstance(req, FilterOp) and req.filter not in FILTERS:
         raise EngineError("BAD_REQUEST", req.filter)
+    if isinstance(req, NleOp) and req.out_dir is not None and not Path(req.out_dir).is_dir():
+        raise EngineError("BAD_REQUEST", f"không có thư mục {req.out_dir}")
     timeline = getattr(req, "timeline", None)
     if timeline is not None:
         store.save(pid, timeline)  # thao tác theo timeline dùng đúng bản app đang thấy
@@ -300,4 +315,7 @@ def _dispatch(state: EngineState, ctx: JobContext, pid: str, req) -> dict:
         return ops.run_duck(state, ctx, pid, req.timeline, req.music_track_ids, req.voice_track_ids, req.amount_db)
     if isinstance(req, RenderOp):
         return ops.run_render(state, ctx, pid, req.timeline, req.format, req.target_lufs, req.srt)
+    if isinstance(req, NleOp):
+        return ops.run_nle(state, ctx, pid, req.timeline, Path(req.out_dir) if req.out_dir else None, req.fps,
+                           req.width, req.height, req.target_lufs, req.srt)
     raise EngineError("BAD_REQUEST", "thao tác không hợp lệ")

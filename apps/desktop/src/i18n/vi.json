@@ -905,7 +905,20 @@
       },
       "hint": "Trộn mọi track đang bật (theo M/S, âm lượng, fade). Chuẩn loudness có giới hạn đỉnh −1 dBFS.",
       "titleTrack": "XUẤT TRACK",
-      "titleClip": "XUẤT CLIP"
+      "titleClip": "XUẤT CLIP",
+      "toFile": "File audio",
+      "toFileDesc": "Một file đã trộn: WAV / MP3 / FLAC",
+      "toNle": "Premiere / After Effects",
+      "toNleDesc": "Mix + stem từng track, XML, script AE, phụ đề",
+      "fps": "Khung hình / giây (đặt giống sequence của bạn)",
+      "frame": "Khung hình",
+      "goNle": "Chọn thư mục & xuất",
+      "goZip": "Xuất .zip",
+      "pickFolder": "Chọn thư mục để lưu gói Premiere / After Effects",
+      "nleTitle": "Xuất cho Premiere / After Effects",
+      "nleDone": "Đã xuất gói Premiere / After Effects · {{count}} stem. Xem HUONG_DAN.txt trong thư mục để biết cách nhập.",
+      "nleDoneFloat": "Đã xuất gói Premiere / After Effects · {{count}} stem (32-bit float để không vỡ tiếng sau khi chuẩn loudness). Xem HUONG_DAN.txt trong thư mục.",
+      "nleHint": "Mỗi track đang bật thành một file WAV 48 kHz / 24-bit, cùng bắt đầu từ 0 nên khớp đến từng mẫu. Premiere / DaVinci: File › Import file .xml. After Effects: File › Scripts › Run Script File… chọn file .jsx. File .srt nhập thẳng vào Premiere thành caption."
     },
     "importing": "Đang nhập audio…",
     "menu": {

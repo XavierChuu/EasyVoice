@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -11,7 +12,7 @@ import numpy as np
 from ...core.errors import EngineError
 from ...core.job_queue import JobContext
 from .. import audio_io
-from . import dsp
+from . import dsp, nle
 from .store import PROJECT_SR, EditAsset, EditTimeline, EditWord, SpeakerTurn
 
 if TYPE_CHECKING:
@@ -314,7 +315,8 @@ def timeline_words(state: "EngineState", pid: str, t: EditTimeline) -> list[tupl
     return sorted(out)
 
 
-def build_srt(words: list[tuple[float, float, str, int | None]], names: dict[int, str]) -> str:
+def srt_cues(words: list[tuple[float, float, str, int | None]], names: dict[int, str]) -> list[tuple[float, float, str]]:
+    """Gom từ thành câu phụ đề (≤ 42 ký tự, ≤ 6 s, ngắt ở dấu câu / khoảng nghỉ / đổi người nói): (bắt đầu, kết thúc, chữ)."""
     cues: list[list] = []
     for s, e, text, spk in words:
         cur = cues[-1] if cues else None
@@ -325,10 +327,14 @@ def build_srt(words: list[tuple[float, float, str, int | None]], names: dict[int
             cur[1], cur[2] = e, f"{cur[2]} {text}"
     spk = {c[3] for c in cues}
     multi = len(spk) > 1 and spk != {None}  # có từ hai người (kể cả phần chưa gán người nói) mới ghi tên
+    return [(s, max(e, s + 0.3), (f"{names.get(spk, f'Người {spk + 1}')}: " if multi and spk is not None else "") + text)
+            for s, e, text, spk in cues]
+
+
+def build_srt(words: list[tuple[float, float, str, int | None]], names: dict[int, str]) -> str:
     lines = []
-    for i, (s, e, text, spk) in enumerate(cues, 1):
-        label = f"{names.get(spk, f'Người {spk + 1}')}: " if multi and spk is not None else ""
-        lines += [str(i), f"{_srt_time(s)} --> {_srt_time(max(e, s + 0.3))}", label + text, ""]
+    for i, (s, e, text) in enumerate(srt_cues(words, names), 1):
+        lines += [str(i), f"{_srt_time(s)} --> {_srt_time(e)}", text, ""]
     return "\n".join(lines)
 
 
@@ -360,3 +366,18 @@ def run_render(state: "EngineState", ctx: JobContext, pid: str, t: EditTimeline,
             result["srt"] = state.register_file(sp, sp.name)
     ctx.log(f"Đã xuất {path.name} · {result['durationSec']:.1f}s · {result['lufs']} LUFS")
     return result
+
+
+def run_nle(state: "EngineState", ctx: JobContext, pid: str, t: EditTimeline, out_dir: Path | None, fps: str,
+            width: int, height: int, target_lufs: float | None, srt: bool) -> dict:
+    """Gói cho Premiere / After Effects (nle.py). Có out_dir thì ghi thẳng vào đó (XML trỏ đúng file), không thì zip để tải."""
+    words = timeline_words(state, pid, t) if srt else []
+    names = {s.id: s.name for s in t.speakers}
+    cues = srt_cues(words, names) if words else []
+    res = nle.build_package(t, _loader(state, pid), SR, out_dir or state.job_dir(ctx.job), fps, width, height, target_lufs,
+                            cues, build_srt(words, names) if words else None, ctx.progress)
+    if out_dir is None:
+        z = nle.zip_package(Path(res["dir"]))
+        res["file"] = state.register_file(z, z.name)
+    ctx.log(f"Đã xuất gói Premiere / After Effects · {res['stems']} stem · {res['durationSec']:.1f}s → {res['dir']}")
+    return res

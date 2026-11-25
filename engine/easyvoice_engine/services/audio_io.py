@@ -66,11 +66,11 @@ def info(path: str | Path) -> tuple[float, int, int]:
         return len(audio) / sr, sr, 1
 
 
-def save(path: str | Path, audio: np.ndarray, sr: int) -> Path:
-    """Ghi theo đuôi file: .wav/.flac (soundfile), .mp3 (qua FFmpeg)."""
+def save(path: str | Path, audio: np.ndarray, sr: int, subtype: str = "PCM_16") -> Path:
+    """Ghi theo đuôi file: .wav/.flac (soundfile, subtype PCM_16 / PCM_24 / FLOAT), .mp3 (qua FFmpeg)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    audio = np.clip(audio.astype(np.float32), -1.0, 1.0)
+    audio = audio.astype(np.float32) if subtype == "FLOAT" else np.clip(audio.astype(np.float32), -1.0, 1.0)
     if path.suffix.lower() == ".mp3":
         exe = ffmpeg_bin()
         if not exe:
@@ -82,7 +82,7 @@ def save(path: str | Path, audio: np.ndarray, sr: int) -> Path:
             if proc.returncode != 0:
                 raise EngineError("UNKNOWN", proc.stderr.decode(errors="ignore")[-200:])
         return path
-    sf.write(path, audio, sr, subtype="PCM_16")
+    sf.write(path, audio, sr, subtype=subtype)
     return path
 
 
