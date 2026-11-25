@@ -39,7 +39,7 @@ Get the latest installer from the **[Releases page](https://github.com/XavierChu
 - **My Voices** — Quick voice from a 5–12 s clip (no training), or a High-quality voice trained on 10–30 min of audio (background, pausable). Emotion variants, tags, and sharing as a single `.evoice` file with a license you choose. Imports are security-scanned.
 - **Text to Speech** — F5-TTS. Sentence-by-sentence rendering and re-rendering, speed and pauses, text normalization, personal dictionary, a different voice per selected passage. *Direct* mode (fast) or *Via RVC* (closer, more stable voice).
 - **Voice Changer** — RVC v2. File mode (optionally separates and remixes the music) and live real-time mode for Discord / OBS / Zoom through a virtual audio device, with hotkeys 1–9 to switch voices and direct recording to WAV.
-- **Edit Audio** — multitrack editor: transcribe and edit like text (delete or rewrite words in the same voice, remove fillers), trim silences with a review step, duck music under speech, detect speakers, separate vocals from music, filters, and export with loudness presets and `.srt` subtitles.
+- **Edit Audio** — multitrack editor: transcribe and edit like text (delete or rewrite words in the same voice, remove fillers), trim silences with a review step, duck music under speech, detect speakers, separate vocals from music, filters, and export with loudness presets and `.srt` subtitles — or as a package for **Premiere Pro / After Effects / DaVinci Resolve**: 24-bit stems per track (sample-aligned from 0), a ready-made sequence (FCP XML) and an After Effects script that builds the comp with subtitle text layers.
 - English and Tiếng Việt interface, built-in auto-update, bundled FFmpeg.
 
 ## Important notes
@@ -122,7 +122,7 @@ Tải bộ cài mới nhất ở **[trang Releases](https://github.com/XavierChu
 - **Giọng của tôi** — giọng Nhanh từ đoạn 5–12 giây (không cần train), hoặc giọng Chất lượng cao huấn luyện từ 10–30 phút audio (chạy nền, tạm dừng được). Biến thể cảm xúc, thẻ tìm kiếm, chia sẻ thành một file `.evoice` với giấy phép do bạn chọn. File nhập vào được quét an toàn.
 - **Đọc văn bản** — F5-TTS. Render và đọc lại từng câu, chỉnh tốc độ và độ nghỉ, chuẩn hóa văn bản, từ điển riêng, gán giọng khác nhau cho từng đoạn được chọn. Chế độ *Trực tiếp* (nhanh) hoặc *Qua RVC* (giọng giống và ổn định hơn).
 - **Đổi giọng** — RVC v2. Chế độ file (có thể tách rồi trộn lại nhạc nền) và chế độ trực tiếp thời gian thực cho Discord / OBS / Zoom qua thiết bị âm thanh ảo, phím tắt 1–9 để đổi giọng, ghi thẳng ra WAV.
-- **Edit Audio** — trình sửa nhiều track: chép lời và sửa như văn bản (xóa hoặc viết lại từ bằng chính giọng đó, bỏ tiếng đệm), dọn khoảng lặng có bước xem lại, hạ nhạc nền theo giọng nói, nhận diện người nói, tách giọng khỏi nhạc, bộ lọc, xuất với mức âm lượng chuẩn và phụ đề `.srt`.
+- **Edit Audio** — trình sửa nhiều track: chép lời và sửa như văn bản (xóa hoặc viết lại từ bằng chính giọng đó, bỏ tiếng đệm), dọn khoảng lặng có bước xem lại, hạ nhạc nền theo giọng nói, nhận diện người nói, tách giọng khỏi nhạc, bộ lọc, xuất với mức âm lượng chuẩn và phụ đề `.srt` — hoặc thành gói cho **Premiere Pro / After Effects / DaVinci Resolve**: stem 24-bit cho từng track (khớp từng mẫu từ 0), sequence dựng sẵn (FCP XML) và script After Effects tạo composition kèm phụ đề thành text layer.
 - Giao diện Tiếng Việt và English, tự cập nhật trong app, đóng kèm FFmpeg.
 
 ## Lưu ý quan trọng

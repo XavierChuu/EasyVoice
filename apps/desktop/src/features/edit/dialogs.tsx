@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { engine } from '../../api/engine';
-import type { EditFilter, EditOpResult, EditTimeline, FileRef } from '../../api/types';
+import type { EditFilter, EditOpResult, EditTimeline, FileRef, NleFps } from '../../api/types';
 import { Alert, Btn, Check, Label, Modal, OptionList, Progress, Range, Segmented } from '../../components/ui';
 import { Recorder } from '../voices/Recorder';
 import { editAudio } from '../../lib/editPlayer';
@@ -12,9 +12,10 @@ import {
   clipEnd, exportTimeline, formatTime, makeClip, replaceRange, replaceSegments, segmentsInRange, timelineWords,
   type ExportScope,
 } from '../../lib/editTimeline';
-import { MEDIA_FILTER, platform } from '../../lib/platform';
+import { isElectron, MEDIA_FILTER, platform } from '../../lib/platform';
 import { useEdit, type Selection } from '../../stores/edit';
 import { canSts, canTts, useEngine } from '../../stores/engine';
+import { useSettings, type NleFrame } from '../../stores/settings';
 import { useUi } from '../../stores/ui';
 
 // ---------------------------------------------------------------- dùng chung
@@ -500,12 +501,23 @@ const LOUDNESS: { id: string; lufs: number | null }[] = [
   { id: 'none', lufs: null }, { id: 'youtube', lufs: -14 }, { id: 'podcast', lufs: -16 }, { id: 'broadcast', lufs: -23 },
 ];
 
+const NLE_FPS: NleFps[] = ['23.976', '24', '25', '29.97', '30', '50', '59.94', '60'];
+const NLE_FRAMES: { id: NleFrame; w: number; h: number; label: string }[] = [
+  { id: '16x9', w: 1920, h: 1080, label: '16:9' }, { id: '9x16', w: 1080, h: 1920, label: '9:16' },
+  { id: '1x1', w: 1080, h: 1080, label: '1:1' }, { id: '4k', w: 3840, h: 2160, label: '4K' },
+];
+
 export function ExportDialog({ onClose, scope = { kind: 'all' } }: { onClose: () => void; scope?: ExportScope }) {
   const { t } = useTranslation();
   const full = useEdit((s) => s.timeline)!;
   const timeline = useMemo(() => exportTimeline(full, scope), [full, scope]);
   const assets = useEdit((s) => s.assets);
   const toast = useUi((s) => s.toast);
+  const nleFps = useSettings((s) => s.nleFps);
+  const nleFrame = useSettings((s) => s.nleFrame);
+  const setSettings = useSettings((s) => s.set);
+  // File audio (mix) hay gói cho phần mềm dựng: mix + stem từng track, XML Premiere / DaVinci, script After Effects
+  const [target, setTarget] = useState<'file' | 'nle'>('file');
   const [format, setFormat] = useState<'wav' | 'mp3' | 'flac'>('wav');
   const [loud, setLoud] = useState('none');
   const hasWords = useMemo(() => timelineWords(timeline, assets, null).length > 0, [timeline, assets]);
@@ -527,17 +539,51 @@ export function ExportDialog({ onClose, scope = { kind: 'all' } }: { onClose: ()
       });
     setJobId(id);
   };
+  const runNle = async () => {
+    // App desktop: ghi thẳng vào thư mục người dùng chọn (XML trỏ đúng file). Trình duyệt: engine gói .zip để tải về.
+    const outDir = isElectron() ? await platform.pickFolder(t('edit.export.pickFolder')) : null;
+    if (isElectron() && !outDir) return;
+    const frame = NLE_FRAMES.find((f) => f.id === nleFrame) ?? NLE_FRAMES[0];
+    const id = await useEdit.getState().runOp({
+      op: 'nle', timeline, outDir, fps: nleFps, width: frame.w, height: frame.h, targetLufs: lufs, srt: srt && hasWords,
+    }, t('edit.export.nleTitle'), async (res) => {
+      setMeasure(res);
+      if (res.file) await engine().downloadFile(res.file);
+      toast(t(res.floatStems ? 'edit.export.nleDoneFloat' : 'edit.export.nleDone', { count: res.stems ?? 0 }), res.file ? undefined : res.dir);
+      onClose();
+    });
+    setJobId(id);
+  };
+  const nle = target === 'nle';
   return (
-    <Modal title={scope.kind === 'all' ? t('edit.export.title') : (scope.kind === 'track' ? t('edit.export.titleTrack') : t('edit.export.titleClip'))} onClose={onClose} width={520} footer={
+    <Modal title={scope.kind === 'all' ? t('edit.export.title') : (scope.kind === 'track' ? t('edit.export.titleTrack') : t('edit.export.titleClip'))} onClose={onClose} width={560} footer={
       <>
         <Btn variant="ghost" onClick={onClose}>{t('common.cancel')}</Btn>
         <Btn variant="ghost" onClick={() => void run(false)} disabled={running}>{t('edit.export.measure')}</Btn>
-        <Btn variant="primary" onClick={() => void run(true)} disabled={running || !timeline.clips.length}>{running ? t('common.working') : t('edit.export.go')}</Btn>
+        <Btn variant="primary" onClick={() => void (nle ? runNle() : run(true))} disabled={running || !timeline.clips.length}>
+          {running ? t('common.working') : nle ? t(isElectron() ? 'edit.export.goNle' : 'edit.export.goZip') : t('edit.export.go')}
+        </Btn>
       </>
     }>
       {scope.kind !== 'all' && <div className="font-mono text-[12px] text-soft border border-line px-3 py-2 truncate">{timeline.name}</div>}
-      <Label>{t('edit.export.format')}</Label>
-      <Segmented mono value={format} onChange={setFormat} options={[{ id: 'wav', label: 'WAV' }, { id: 'mp3', label: 'MP3' }, { id: 'flac', label: 'FLAC' }]} />
+      <Segmented value={target} onChange={setTarget} options={[
+        { id: 'file', label: t('edit.export.toFile'), desc: t('edit.export.toFileDesc') },
+        { id: 'nle', label: t('edit.export.toNle'), desc: t('edit.export.toNleDesc') },
+      ]} />
+      {nle ? (
+        <>
+          <Label>{t('edit.export.fps')}</Label>
+          <Segmented mono value={nleFps} onChange={(v) => setSettings({ nleFps: v })} options={NLE_FPS.map((f) => ({ id: f, label: f }))} />
+          <Label>{t('edit.export.frame')}</Label>
+          <Segmented value={nleFrame} onChange={(v) => setSettings({ nleFrame: v })}
+            options={NLE_FRAMES.map((f) => ({ id: f.id, label: f.label, desc: `${f.w}×${f.h}` }))} />
+        </>
+      ) : (
+        <>
+          <Label>{t('edit.export.format')}</Label>
+          <Segmented mono value={format} onChange={setFormat} options={[{ id: 'wav', label: 'WAV' }, { id: 'mp3', label: 'MP3' }, { id: 'flac', label: 'FLAC' }]} />
+        </>
+      )}
       <Label>{t('edit.export.loudness')}</Label>
       <Segmented value={loud} onChange={setLoud} options={LOUDNESS.map((x) => ({ id: x.id, label: t(`edit.export.loud.${x.id}`), desc: x.lufs === null ? '—' : `${x.lufs} LUFS` }))} />
       <Check id="export-srt" checked={srt && hasWords} disabled={!hasWords} onChange={setSrt} sub={hasWords ? t('edit.export.srtHint') : t('edit.export.srtNone')}>{t('edit.export.srt')}</Check>
@@ -549,7 +595,7 @@ export function ExportDialog({ onClose, scope = { kind: 'all' } }: { onClose: ()
           <div className="px-3 py-2"><div className="text-mute text-[10px]">{t('edit.export.length')}</div>{formatTime(measure.durationSec ?? 0)}</div>
         </div>
       )}
-      <span className="text-[12px] text-mute">{t('edit.export.hint')}</span>
+      <span className="text-[12px] text-mute">{t(nle ? 'edit.export.nleHint' : 'edit.export.hint')}</span>
     </Modal>
   );
 }

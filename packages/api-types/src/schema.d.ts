@@ -1481,6 +1481,43 @@ export interface components {
             name: string;
         };
         /**
+         * NleOp
+         * @description Gói cho Premiere / After Effects / Resolve: mix + stem WAV 24-bit, FCP XML, script AE, SRT (services/edit/nle.py).
+         */
+        NleOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "nle";
+            timeline: components["schemas"]["EditTimeline"];
+            /** Outdir */
+            outDir?: string | null;
+            /**
+             * Fps
+             * @default 30
+             * @enum {string}
+             */
+            fps: "23.976" | "24" | "25" | "29.97" | "30" | "50" | "59.94" | "60";
+            /**
+             * Width
+             * @default 1920
+             */
+            width: number;
+            /**
+             * Height
+             * @default 1080
+             */
+            height: number;
+            /** Targetlufs */
+            targetLufs?: number | null;
+            /**
+             * Srt
+             * @default true
+             */
+            srt: boolean;
+        };
+        /**
          * Profile
          * @description Dạng gửi cho UI.
          */
@@ -3331,7 +3368,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TranscribeOp"] | components["schemas"]["DiarizeOp"] | components["schemas"]["SeparateOp"] | components["schemas"]["FilterOp"] | components["schemas"]["ConvertOp"] | components["schemas"]["RetextOp"] | components["schemas"]["SpeakOp"] | components["schemas"]["SilencesOp"] | components["schemas"]["DuckOp"] | components["schemas"]["RenderOp"];
+                "application/json": components["schemas"]["TranscribeOp"] | components["schemas"]["DiarizeOp"] | components["schemas"]["SeparateOp"] | components["schemas"]["FilterOp"] | components["schemas"]["ConvertOp"] | components["schemas"]["RetextOp"] | components["schemas"]["SpeakOp"] | components["schemas"]["SilencesOp"] | components["schemas"]["DuckOp"] | components["schemas"]["RenderOp"] | components["schemas"]["NleOp"];
             };
         };
         responses: {
