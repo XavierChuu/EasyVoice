@@ -40,11 +40,11 @@ def rms(x: np.ndarray) -> float:
 
 # ---------------------------------------------------------------- chép lời
 def transcribe_asset(state: "EngineState", pid: str, aid: str, language: str | None) -> EditAsset:
-    from ..registry import ASR_KEY
+    from ..registry import asr_key
 
     asset = state.edit.asset(pid, aid)
     lang = language if language in ("vi", "en") else None
-    words = state.models.get(ASR_KEY).words(state.edit.asset_path(pid, aid), lang)
+    words = state.models.get(asr_key(state, lang)).words(state.edit.asset_path(pid, aid), lang)
     asset.words = [EditWord(start=round(s, 3), end=round(e, 3), text=w.strip()) for s, e, w in words if w.strip()]
     asset.language = lang or asset.language
     return state.edit.update_asset(pid, asset)
@@ -83,21 +83,21 @@ def run_diarize(state: "EngineState", ctx: JobContext, pid: str, asset_ids: list
 
 # ---------------------------------------------------------------- tách nhạc nền
 def run_separate(state: "EngineState", ctx: JobContext, pid: str, asset_ids: list[str]) -> dict:
-    from ..registry import SEP_KEY
+    from ..registry import sep_key, sep_model
 
     store = state.edit
     pairs: dict[str, list[str]] = {}
     for i, aid in enumerate(asset_ids):
         ctx.progress(0.05 + 0.9 * i / len(asset_ids), "separate")
         src = store.asset(pid, aid)
-        vocals, music = state.models.get(SEP_KEY).separate(store.load(pid, aid), SR)
+        vocals, music = state.models.get(sep_key(state)).separate(store.load(pid, aid), SR)
         v = store.add_asset(pid, vocals, SR, f"{src.name} · giọng", "separate", words=src.words, language=src.language)
         if src.turns is not None:
             v.turns = src.turns
             store.update_asset(pid, v)
         m = store.add_asset(pid, music, SR, f"{src.name} · nhạc nền", "separate")
         pairs[aid] = [v.id, m.id]
-    ctx.log(f"Đã tách nhạc nền {len(asset_ids)} đoạn (Demucs)")
+    ctx.log(f"Đã tách nhạc nền {len(asset_ids)} đoạn ({sep_model(state)})")
     return {"pairs": pairs}
 
 
@@ -161,7 +161,7 @@ def run_convert(state: "EngineState", ctx: JobContext, pid: str, segments: list,
 # ---------------------------------------------------------------- đọc văn bản bằng một giọng đã lưu
 def run_speak(state: "EngineState", ctx: JobContext, pid: str, profile_id: str, variant_id: str | None, text: str,
               speed: float, seed: int) -> dict:
-    from ..registry import ASR_KEY, pick_tts_model, tts_key
+    from ..registry import asr_key, pick_tts_model, tts_key
     from ..tts.pipeline import text_language
     from ..tts.ref_prep import prepare_ref
     from ..tts.text_normalize import normalize
@@ -169,7 +169,7 @@ def run_speak(state: "EngineState", ctx: JobContext, pid: str, profile_id: str, 
     p, ref, ref_text, cache = state.voices.tts_ref(profile_id, variant_id)
     lang = text_language(text, p.language)
     try:
-        ref, ref_text = prepare_ref(cache, ref, ref_text, p.language, lambda path, lg: state.models.get(ASR_KEY).words(path, lg))
+        ref, ref_text = prepare_ref(cache, ref, ref_text, p.language, lambda path, lg: state.models.get(asr_key(state, lg)).words(path, lg))
     except EngineError as exc:
         ctx.log(f"Không chuẩn bị được ref: {exc}")
     ctx.progress(0.1, "speak")
@@ -221,7 +221,7 @@ def run_retext(state: "EngineState", ctx: JobContext, pid: str, asset_id: str, o
         new_dur = float(np.clip(len(new_text.encode("utf-8")) * rate * 1.1, 0.3, 20.0))
     full = store.load(pid, asset_id)
     window = full[int(ctx_s * SR): int(ctx_e * SR)]
-    model_id = pick_tts_model(state, lang)
+    model_id = pick_tts_model(state, lang, need="edit")  # chỉ F5-TTS sửa lời được
     ctx.progress(0.15, "retext")
     ctx.log(f"Sửa lời ({model_id}): “{text}” · {duration:.2f}s → {new_dur:.2f}s")
     backend = state.models.get(tts_key(state, model_id))

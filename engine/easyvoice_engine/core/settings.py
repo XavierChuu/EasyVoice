@@ -15,6 +15,9 @@ class Settings(BaseModel):
     voices_dir: str = ""
     # Checkpoint F5-TTS: id trong models.manifest.json (mặc định bản gốc, tiếng Anh) — chốt bản tiếng Việt sau Phase 0.
     tts_model: str = "f5tts-v1-base"
+    # Model chọn cố định theo nhóm việc (tts | asr | sep | spk | denoise | vc) → id trong manifest; thiếu / "auto" = app
+    # tự dùng model tốt nhất đã cài (models.best_model).
+    preferred: dict[str, str] = {}
 
     @classmethod
     def load(cls, path: Path) -> "Settings":

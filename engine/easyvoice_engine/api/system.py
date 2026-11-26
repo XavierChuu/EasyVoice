@@ -70,7 +70,18 @@ def _settings_view(state: EngineState) -> EngineSettings:
     return EngineSettings(device=st.device, models_dir=st.models_dir, voices_dir=st.voices_dir,
                           active_models_dir=str(state.paths.models), active_voices_dir=str(state.paths.voices),
                           restart_required=want_models.resolve() != state.paths.models.resolve()
-                          or want_voices.resolve() != state.paths.voices.resolve())
+                          or want_voices.resolve() != state.paths.voices.resolve(),
+                          preferred=dict(st.preferred), active=active_models(state))
+
+
+TASKS = ("tts", "asr", "sep", "spk", "denoise", "vc")
+
+
+def active_models(state: EngineState) -> dict[str, str | None]:
+    """Model đang dùng cho từng nhóm việc. TTS và ASR phụ thuộc ngôn ngữ → báo theo tiếng Việt (ngôn ngữ chính)."""
+    from ..services.registry import best
+
+    return {t: best(state, t, "vi" if t == "tts" else None) for t in TASKS}
 
 
 @router.get("/system/settings", response_model=EngineSettings)
@@ -102,6 +113,22 @@ def put_settings(req: SettingsUpdate, state: EngineState = Depends(get_state)) -
             except OSError as exc:
                 raise EngineError("BAD_REQUEST", f"không ghi được vào thư mục {value}: {exc}") from exc
         setattr(st, field, value)
+    if req.preferred is not None:
+        cat = state.catalog
+        new = {}
+        for task, mid in req.preferred.items():
+            if task not in TASKS:
+                raise EngineError("BAD_REQUEST", f"nhóm việc không hợp lệ: {task}")
+            if not mid or mid == "auto":
+                continue
+            if mid not in cat.models or cat.models[mid].task != task:
+                raise EngineError("BAD_REQUEST", f"model {mid} không thuộc nhóm {task}")
+            new[task] = mid
+        changed = {t for t in TASKS if new.get(t) != st.preferred.get(t)}
+        st.preferred = new
+        for key in state.models.loaded():  # gỡ model đang nạp của nhóm việc vừa đổi → lần sau nạp đúng model
+            if key.split(":", 1)[0] in changed:
+                state.models.unload(key)
     if req.device is not None and req.device != st.device:
         if state.queue.running() or state.queue.realtime:
             raise EngineError("GPU_BUSY_JOB", "đổi thiết bị khi không có tác vụ nào đang chạy")

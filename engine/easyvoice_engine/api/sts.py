@@ -11,7 +11,7 @@ from ..core.job_queue import JobContext
 from ..core.state import EngineState
 from ..schemas import JobRef
 from ..services import audio_io
-from ..services.registry import CONTENTVEC_KEY, DEMUCS_ID, RMVPE_KEY, SEP_KEY, ensure_rvc_voice
+from ..services.registry import CONTENTVEC_KEY, RMVPE_KEY, ensure_rvc_voice, sep_key, sep_model
 from .deps import get_state, save_upload
 
 router = APIRouter(tags=["sts"])
@@ -28,7 +28,7 @@ def start_offline(
     if not profile.rvc_model:
         raise EngineError("NO_STS_VOICE")
     if separate:
-        state.catalog.require(DEMUCS_ID)  # báo thiếu model ngay, không phải giữa chừng
+        state.catalog.require(sep_model(state))  # báo thiếu model ngay, không phải giữa chừng
     src = save_upload(state, file)
 
     def run(ctx: JobContext) -> None:
@@ -42,8 +42,8 @@ def start_offline(
         accompaniment = None
         if separate:  # spec 3.3: tách vocal, đổi giọng, trộn lại với nhạc nền gốc
             ctx.progress(0.05, "separate")
-            audio, accompaniment = state.models.get(SEP_KEY).separate(audio, in_sr)
-            ctx.log("Đã tách nhạc nền (Demucs)")
+            audio, accompaniment = state.models.get(sep_key(state)).separate(audio, in_sr)
+            ctx.log(f"Đã tách nhạc nền ({sep_model(state)})")
         else:
             ctx.progress(0.05, "prep")
         audio16k = audio_io.resample(audio, in_sr, SR_16K)

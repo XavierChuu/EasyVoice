@@ -75,7 +75,7 @@ def progress_of(spec: TrainSpec) -> float:
     return RANGES["extract"][0] if "preprocess" in spec.done else 0.0
 
 
-def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key: str, contentvec_key: str,
+def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key, contentvec_key: str,
                  rmvpe_key: str) -> None:
     from .. import THIRD_PARTY  # noqa: F401
 
@@ -227,7 +227,8 @@ def _make_tts_ref(ctx: JobContext, state: "EngineState", voice_id: str, chunks: 
     audio_io.save(path, clean, REF_SR)
     try:
         profile = state.voices.get(voice_id)
-        text = state.models.get(asr_key).transcribe(path, profile.language)
+        key = asr_key(profile.language) if callable(asr_key) else asr_key  # khóa Whisper theo ngôn ngữ của giọng
+        text = state.models.get(key).transcribe(path, profile.language)
     except EngineError as exc:
         path.unlink(missing_ok=True)
         ctx.log(f"Chưa có transcript tự động ({exc.code}) — giọng chỉ dùng cho Đổi giọng; tải Whisper để dùng cho TTS")

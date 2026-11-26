@@ -138,9 +138,14 @@ class EngineSettings(ApiModel):
     active_models_dir: str  # thư mục engine đang dùng (đổi thư mục cần khởi động lại engine)
     active_voices_dir: str
     restart_required: bool
+    # Model chọn cố định theo nhóm việc (tts | asr | sep | spk | denoise | vc); thiếu = "auto" (model tốt nhất đã cài)
+    preferred: dict[str, str] = {}
+    # Model app đang dùng cho từng nhóm việc lúc này (sau khi áp lựa chọn + model đã cài); None = chưa cài model nào
+    active: dict[str, str | None] = {}
 
 
 class SettingsUpdate(ApiModel):
     device: Literal["auto", "gpu", "cpu"] | None = None
     models_dir: str | None = None
     voices_dir: str | None = None
+    preferred: dict[str, str] | None = None  # gửi cả bảng; "auto" hoặc bỏ trống = tự chọn

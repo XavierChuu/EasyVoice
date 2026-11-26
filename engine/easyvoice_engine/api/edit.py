@@ -22,7 +22,7 @@ from ..services import audio_io
 from ..services.edit import ops
 from ..services.edit.dsp import FILTERS
 from ..services.edit.store import EditAsset, EditClip, EditProject, EditProjectSummary, EditTimeline, EditTrack, EditWord
-from ..services.registry import DEMUCS_ID
+from ..services.registry import sep_model
 from .deps import get_state, save_upload
 
 router = APIRouter(tags=["edit"])
@@ -258,7 +258,7 @@ def run_op(pid: str, req: EditOp, state: EngineState = Depends(get_state)) -> Jo
         store.asset(pid, aid)
     # Báo lỗi thiếu model / tham số ngay khi bấm, không phải giữa chừng job
     if isinstance(req, SeparateOp):
-        state.catalog.require(DEMUCS_ID)
+        state.catalog.require(sep_model(state))
     if isinstance(req, ConvertOp) and not state.voices.get(req.profile_id).rvc_model:
         raise EngineError("NO_STS_VOICE")
     if isinstance(req, SpeakOp):

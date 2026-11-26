@@ -10,7 +10,7 @@ from ..core.job_queue import TtsSentence
 from ..core.state import EngineState
 from ..schemas import JobRef, RedoRequest, TtsRequest
 from ..services import audio_io
-from ..services.registry import ASR_KEY, CONTENTVEC_KEY, RMVPE_KEY, ensure_rvc_voice, pick_tts_model, tts_key
+from ..services.registry import CONTENTVEC_KEY, RMVPE_KEY, asr_key, ensure_rvc_voice, pick_tts_model, tts_key
 from ..services.tts.pipeline import TtsRender, VoiceRef, plan_parts, run_tts, text_language
 from ..services.tts.ref_prep import prepare_ref
 from .deps import get_state
@@ -60,7 +60,7 @@ def start_tts(req: TtsRequest, state: EngineState = Depends(get_state)) -> JobRe
         for r in refs.values():
             try:
                 r.ref_audio, r.ref_text = prepare_ref(r.cache_dir, r.ref_audio, r.ref_text, r.language,
-                                                      lambda path, lang: state.models.get(ASR_KEY).words(path, lang))
+                                                      lambda path, lang: state.models.get(asr_key(state, lang)).words(path, lang))
             except EngineError as exc:  # thiếu Whisper: để F5-TTS tự cắt (chất lượng kém hơn với ref dài)
                 ctx.log(f"Không chuẩn bị được ref: {exc}")
         _runner(state, render)(ctx)
