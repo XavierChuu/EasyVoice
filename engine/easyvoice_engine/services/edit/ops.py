@@ -158,6 +158,8 @@ def run_convert(state: "EngineState", ctx: JobContext, pid: str, segments: list,
     store = state.edit
     p = state.voices.get(profile_id)
     out = []
+    if not p.rvc_model:  # giọng chưa train RVC → Seed-VC (không cần train) theo giọng mẫu của giọng
+        return _convert_seedvc(state, ctx, pid, segments, p)
     for i, seg in enumerate(segments):
         audio, pre, n = store.segment(pid, seg.asset_id, seg.offset, seg.duration, 0.3)
         model = ensure_rvc_voice(state, profile_id)
@@ -176,6 +178,29 @@ def run_convert(state: "EngineState", ctx: JobContext, pid: str, segments: list,
                             words=_shift_words(src.words, seg.offset, seg.duration), language=src.language)
         out.append(a.id)
     ctx.log(f"Đã đổi {len(segments)} đoạn sang giọng {p.name}")
+    return {"assets": out}
+
+
+def _convert_seedvc(state: "EngineState", ctx: JobContext, pid: str, segments: list, p) -> dict:
+    from ..registry import VC_KEY
+
+    store = state.edit
+    _, ref_path, _, _ = state.voices.tts_ref(p.id, None)
+    ref, ref_sr = audio_io.load(ref_path)
+    vc = state.models.get(VC_KEY)
+    out = []
+    for i, seg in enumerate(segments):
+        audio, pre, n = store.segment(pid, seg.asset_id, seg.offset, seg.duration, 0.3)
+        base = i / len(segments)
+        y = vc.convert(audio, SR, ref, ref_sr, on_progress=lambda q: ctx.progress(base + q / len(segments), "convert"))
+        y = audio_io.resample(y, vc.sample_rate, SR)[pre: pre + n]
+        if len(y) < n:
+            y = np.pad(y, (0, n - len(y)))
+        src = store.asset(pid, seg.asset_id)
+        a = store.add_asset(pid, y, SR, f"{src.name} → {p.name}", "convert",
+                            words=_shift_words(src.words, seg.offset, seg.duration), language=src.language)
+        out.append(a.id)
+    ctx.log(f"Đã đổi {len(segments)} đoạn sang giọng {p.name} (Seed-VC)")
     return {"assets": out}
 
 

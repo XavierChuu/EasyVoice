@@ -172,3 +172,45 @@ def test_voice_tags(client, wav_file):
     assert u["name"] == "Lan" and u["gender"] == "female" and u["country"] == "VN" and u["region"] is None
     assert client.patch(f"/voices/{v['id']}", json={"country": "Vietnam"}).status_code == 400
     assert client.patch(f"/voices/{v['id']}", json={"gender": "robot"}).status_code == 422
+
+
+def test_seedvc_converts_quick_voice_without_training(client, state, wav_file, monkeypatch):
+    """Giọng nhanh (chưa train RVC) đổi giọng file được bằng Seed-VC; thiếu model thì báo ngay."""
+    from easyvoice_engine.services import registry
+
+    v = create_voice(client, wav_file)
+    with open(wav_file, "rb") as f:
+        r = client.post("/sts/offline", data={"profileId": v["id"]}, files={"file": ("talk.wav", f)})
+    assert r.json()["code"] == "NO_STS_VOICE"
+    with open(wav_file, "rb") as f:
+        r = client.post("/sts/offline", data={"profileId": v["id"], "engine": "seedvc"}, files={"file": ("talk.wav", f)})
+    assert r.json()["code"] == "MODEL_MISSING"
+
+    class FakeVC:
+        sample_rate = 22050
+
+        def convert(self, audio, sr, ref, ref_sr, steps=25, on_progress=None):
+            assert len(ref) > 0 and steps == 10
+            return np.zeros(int(len(audio) / sr * 22050), np.float32) + 0.1
+
+    real_require = state.catalog.require
+    monkeypatch.setattr(state.catalog, "require", lambda mid: None if mid == registry.SEEDVC_ID else real_require(mid))
+    state.models.register(registry.VC_KEY, lambda device: FakeVC(), "vc")
+    with open(wav_file, "rb") as f:
+        r = client.post("/sts/offline", data={"profileId": v["id"], "engine": "seedvc", "steps": "10"},
+                        files={"file": ("talk.wav", f)})
+    job = wait_job(client, r.json()["jobId"])
+    assert job["status"] == "done", job["log"][-3:]
+    assert client.get(f"/sts/{job['id']}/audio").status_code == 200
+
+
+def test_seedvc_runs_with_random_weights():
+    """Mã Seed-VC vendored (DiT + CAM++ + BigVGAN + encoder Whisper) chạy đủ đường chia đoạn trên CPU."""
+    from easyvoice_engine.services.vc.seedvc import SeedVC
+
+    vc = SeedVC(None, "cpu", weights=False)
+    sr = 16000
+    t = np.arange(int(1.5 * sr)) / sr
+    y = vc.convert((0.2 * np.sin(2 * np.pi * 180 * t)).astype(np.float32), sr,
+                   (0.2 * np.sin(2 * np.pi * 120 * t)).astype(np.float32), sr, steps=2)
+    assert y.dtype == np.float32 and abs(len(y) / 22050 - 1.5) < 0.1 and np.isfinite(y).all()

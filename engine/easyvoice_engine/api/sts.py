@@ -11,7 +11,7 @@ from ..core.job_queue import JobContext
 from ..core.state import EngineState
 from ..schemas import JobRef
 from ..services import audio_io
-from ..services.registry import CONTENTVEC_KEY, RMVPE_KEY, ensure_rvc_voice, sep_key, sep_model
+from ..services.registry import CONTENTVEC_KEY, RMVPE_KEY, SEEDVC_ID, VC_KEY, ensure_rvc_voice, sep_key, sep_model
 from .deps import get_state, save_upload
 
 router = APIRouter(tags=["sts"])
@@ -22,10 +22,17 @@ log = logging.getLogger(__name__)
 def start_offline(
     profile_id: str = Form(..., alias="profileId"), pitch: float = Form(0.0), index_rate: float = Form(0.5, alias="indexRate"),
     protect: float = Form(0.33),
-    separate: bool = Form(False), file: UploadFile = File(...), state: EngineState = Depends(get_state),
+    separate: bool = Form(False), engine: Literal["rvc", "seedvc"] = Form("rvc"),
+    steps: int = Form(25), file: UploadFile = File(...), state: EngineState = Depends(get_state),
 ) -> JobRef:
+    """engine="rvc": model RVC đã train của giọng. engine="seedvc": Seed-VC đổi theo giọng mẫu (không cần train,
+    dùng được cho giọng nhanh); pitch / index / protect không áp dụng."""
     profile = state.voices.get(profile_id)
-    if not profile.rvc_model:
+    seed_ref = None
+    if engine == "seedvc":
+        state.catalog.require(SEEDVC_ID)
+        _, seed_ref, _, _ = state.voices.tts_ref(profile.id, None)  # giọng mẫu sạch 5–12 s của giọng
+    elif not profile.rvc_model:
         raise EngineError("NO_STS_VOICE")
     if separate:
         state.catalog.require(sep_model(state))  # báo thiếu model ngay, không phải giữa chừng
@@ -46,6 +53,14 @@ def start_offline(
             ctx.log(f"Đã tách nhạc nền ({sep_model(state)})")
         else:
             ctx.progress(0.05, "prep")
+        if seed_ref is not None:
+            ref, ref_sr = audio_io.load(seed_ref)
+            ctx.progress(0.2, "convert")
+            ctx.log(f"Seed-VC · {max(4, min(60, steps))} bước")
+            y = state.models.get(VC_KEY).convert(audio, in_sr, ref, ref_sr, steps=max(4, min(60, steps)),
+                                                 on_progress=lambda p: ctx.progress(0.2 + 0.75 * p, "convert"))
+            _finish(ctx, audio_io.resample(y, 22050, in_sr), in_sr, accompaniment, out_dir)
+            return
         audio16k = audio_io.resample(audio, in_sr, SR_16K)
         model = ensure_rvc_voice(state, profile.id)
         encoder = state.models.get(CONTENTVEC_KEY)
@@ -57,7 +72,9 @@ def start_offline(
         y = convert_long(model, encoder, f0x, index, audio16k, params,
                          on_progress=lambda p: ctx.progress(0.2 + 0.75 * p, "convert"))
         ctx.progress(0.96, "remix" if separate else "join")
-        y = audio_io.resample(y, model.sr, in_sr)  # spec 3.3: cùng sample rate với input
+        _finish(ctx, audio_io.resample(y, model.sr, in_sr), in_sr, accompaniment, out_dir)  # spec 3.3: cùng sample rate
+
+    def _finish(ctx: JobContext, y, in_sr: int, accompaniment, out_dir) -> None:
         if accompaniment is not None:
             n = min(len(y), len(accompaniment))
             y = y[:n] + accompaniment[:n]

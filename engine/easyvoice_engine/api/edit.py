@@ -23,7 +23,7 @@ from ..services.edit import ops
 from ..services.edit.dsp import FILTERS
 from ..services.edit.store import EditAsset, EditClip, EditProject, EditProjectSummary, EditTimeline, EditTrack, EditWord
 from ..services.edit.ops import AI_DENOISE
-from ..services.registry import ISOLATOR_ID, denoise_key, sep_model
+from ..services.registry import ISOLATOR_ID, SEEDVC_ID, denoise_key, sep_model
 from .deps import get_state, save_upload
 
 router = APIRouter(tags=["edit"])
@@ -261,7 +261,9 @@ def run_op(pid: str, req: EditOp, state: EngineState = Depends(get_state)) -> Jo
     if isinstance(req, SeparateOp):
         state.catalog.require(sep_model(state))
     if isinstance(req, ConvertOp) and not state.voices.get(req.profile_id).rvc_model:
-        raise EngineError("NO_STS_VOICE")
+        if not state.catalog.installed(SEEDVC_ID):  # giọng chưa train: đổi bằng Seed-VC theo giọng mẫu
+            raise EngineError("NO_STS_VOICE")
+        state.voices.tts_ref(req.profile_id, None)
     if isinstance(req, SpeakOp):
         state.voices.tts_ref(req.profile_id, req.variant_id)
     if isinstance(req, (FilterOp, ConvertOp)) and not req.segments:
