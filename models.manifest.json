@@ -70,7 +70,7 @@
       ]
     },
     {
-      "_comment": "VieNeu-TTS v3 Turbo (pnnbao-ump): clone giọng 3–8 s, 48 kHz, tiếng Việt + Anh. GPU: PyTorch (update/), CPU: ONNX (onnx_update/). Codec MOSS-Audio-Tokenizer-Nano chạy mã trong repo (trust_remote_code) → URL chốt theo commit + sha256.",
+      "_comment": "VieNeu-TTS v3 Turbo (pnnbao-ump): clone giọng 3–8 s, 48 kHz, tiếng Việt + Anh. GPU: PyTorch (update/), CPU: ONNX (onnx_update/). Codec MOSS-Audio-Tokenizer-Nano (moss/, GPU) + bản ONNX (moss-onnx/, CPU); bản PyTorch chạy mã trong repo (trust_remote_code) → URL chốt theo commit + sha256.",
       "id": "vieneu-v3-turbo",
       "name": "VieNeu-TTS v3 Turbo (VI/EN)",
       "role": "Text to Speech",
@@ -214,6 +214,42 @@
           "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model-00001-of-00001.safetensors",
           "sha256": "34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67",
           "size_mb": 87.92
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/codec_browser_onnx_meta.json",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/codec_browser_onnx_meta.json",
+          "sha256": null,
+          "size_mb": 0.02
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_full.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_full.onnx",
+          "sha256": "0fbbafe3fd4afa2a019af5c5ced204af6e2d1db044fa40f021525d2aee95b4ac",
+          "size_mb": 0.68
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_shared.data",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data",
+          "sha256": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+          "size_mb": 44.2
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_step.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx",
+          "sha256": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+          "size_mb": 0.35
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_encode.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.onnx",
+          "sha256": "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+          "size_mb": 0.82
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_encode.data",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.data",
+          "sha256": "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+          "size_mb": 44.51
         }
       ]
     },
