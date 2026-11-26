@@ -99,6 +99,9 @@ def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key, c
             (data / d).mkdir(parents=True, exist_ok=True)
         sr = CONFIG_40K.sample_rate
         separator = state.models.get(sep_key) if spec.separate else None
+        from ...registry import denoise_key
+
+        dn_key = denoise_key(state)  # khử nhiễu AI nếu đã cài model, không thì khử nhiễu phổ (noisereduce)
         all_chunks: list[np.ndarray] = []
         n_seg, clean = 0, 0.0
         for k, name in enumerate(spec.sources):
@@ -107,7 +110,10 @@ def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key, c
             if separator is not None:
                 audio, _acc = separator.separate(audio, sr)
                 ctx.log("  đã tách nhạc nền")
-            audio, denoised = light_denoise(audio, sr)
+            if dn_key:
+                audio, denoised = state.models.get(dn_key).isolate(audio, sr, 0.9), True
+            else:
+                audio, denoised = light_denoise(audio, sr)
             audio = slicing.high_pass(audio, sr)
             chunks = slicing.speech_chunks(audio, sr)
             all_chunks += chunks

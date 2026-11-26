@@ -441,3 +441,26 @@ def test_diarize_uses_pyannote_then_falls_back(edit_client, state, tmp_path, mon
     state.models.register(registry.DIAR_KEY, broken, "asr")
     res = run(c, pid, {"op": "diarize", "assetIds": [a["id"]]})["result"]
     assert res["embedder"] == "log-mel"
+
+
+def test_ai_denoise_filter_runs_on_gpu_queue(edit_client, state, tmp_path, monkeypatch):
+    from easyvoice_engine.services import registry
+
+    c = edit_client
+    pid, a, _ = new_project_with_audio(c, tmp_path)
+    seg = {"assetId": a["id"], "offset": 1.0, "duration": 1.5}
+    r = c.post(f"/edit/projects/{pid}/ops", json={"op": "filter", "segments": [seg], "filter": "ai_denoise"}).json()
+    assert r["code"] == "MODEL_MISSING"  # chưa cài Voice Isolator
+
+    class FakeIso:
+        def isolate(self, audio, sr, strength=1.0):
+            return audio * 0.5 * strength
+
+    from easyvoice_engine.api import edit as edit_api
+
+    for mod in (registry, edit_api):
+        monkeypatch.setattr(mod, "denoise_key", lambda st: registry.DENOISE_KEY)
+    state.models.register(registry.DENOISE_KEY, lambda device: FakeIso(), "sep")
+    job = run(c, pid, {"op": "filter", "segments": [seg], "filter": "ai_denoise", "amount": 1.0})
+    assert job["kind"] == "edit"  # không chạy ở hàng CPU "mix"
+    assert len(job["result"]["assets"]) == 1

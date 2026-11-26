@@ -113,6 +113,9 @@ def run_separate(state: "EngineState", ctx: JobContext, pid: str, asset_ids: lis
 
 
 # ---------------------------------------------------------------- lọc / đổi giọng một đoạn
+AI_DENOISE = "ai_denoise"  # khử nhiễu bằng model (Voice Isolator), chạy dạng job GPU; các bộ lọc khác ở dsp (CPU)
+
+
 def run_filter(state: "EngineState", ctx: JobContext, pid: str, segments: list, name: str, amount: float | None) -> dict:
     store = state.edit
     out = []
@@ -120,7 +123,14 @@ def run_filter(state: "EngineState", ctx: JobContext, pid: str, segments: list, 
     for i, seg in enumerate(segments):
         ctx.progress(i / len(segments), "filter")
         audio, pre, n = store.segment(pid, seg.asset_id, seg.offset, seg.duration, FILTER_PAD)
-        y, note = dsp.apply_filter(name, audio, SR, amount)
+        if name == AI_DENOISE:
+            from ..registry import ISOLATOR_ID, denoise_key
+
+            strength = float(np.clip(amount if amount is not None else 1.0, 0.1, 1.0))
+            y = state.models.get(denoise_key(state) or f"denoise:{ISOLATOR_ID}").isolate(audio, SR, strength)
+            note = f"khử nhiễu AI {strength:.0%}"
+        else:
+            y, note = dsp.apply_filter(name, audio, SR, amount)
         src = store.asset(pid, seg.asset_id)
         a = store.add_asset(pid, y[pre: pre + n], SR, f"{src.name} · {note}", "filter",
                             words=_shift_words(src.words, seg.offset, seg.duration), language=src.language)
