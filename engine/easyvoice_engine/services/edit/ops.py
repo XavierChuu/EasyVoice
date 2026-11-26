@@ -61,7 +61,7 @@ def run_transcribe(state: "EngineState", ctx: JobContext, pid: str, asset_ids: l
 
 # ---------------------------------------------------------------- nhận diện người nói
 def run_diarize(state: "EngineState", ctx: JobContext, pid: str, asset_ids: list[str], num_speakers: int | None) -> dict:
-    from ..registry import SPK_KEY
+    from ..registry import DIAR_KEY, SPK_KEY, diarizer_key
     from .diarize import SR as DSR, diarize
 
     store = state.edit
@@ -69,16 +69,27 @@ def run_diarize(state: "EngineState", ctx: JobContext, pid: str, asset_ids: list
     base = max(others, default=-1) + 1  # người nói mới đánh số tiếp, không trùng với đoạn đã nhận diện trước
     ctx.progress(0.02, "diarize")
     items = [(aid, audio_io.resample(store.load(pid, aid), SR, DSR)) for aid in asset_ids]
-    embedder = state.models.get(SPK_KEY)
-    ctx.log(f"Đặc trưng giọng: {embedder.name}" + (" (chưa tải model nhận diện giọng — kém chính xác hơn)"
-                                                    if embedder.name != "wavlm-sv" else ""))
-    turns, n = diarize(items, embedder, num_speakers, on_progress=lambda p: ctx.progress(0.05 + 0.9 * p, "diarize"))
+    progress = lambda p: ctx.progress(0.05 + 0.9 * p, "diarize")  # noqa: E731
+    turns = None
+    name = "pyannote"
+    if diarizer_key(state) == DIAR_KEY:
+        try:
+            turns, n = state.models.get(DIAR_KEY).diarize(items, num_speakers, on_progress=progress)
+            ctx.log("Nhận diện người nói: pyannote community-1")
+        except Exception as exc:  # noqa: BLE001 — thiếu thư viện / lỗi nền tảng → dùng cách của engine
+            ctx.log(f"pyannote không chạy được ({exc}) — dùng vector giọng + gom cụm")
+    if turns is None:
+        embedder = state.models.get(SPK_KEY)
+        name = embedder.name
+        ctx.log(f"Đặc trưng giọng: {embedder.name}" + (" (chưa tải model nhận diện giọng — kém chính xác hơn)"
+                                                        if embedder.name != "wavlm-sv" else ""))
+        turns, n = diarize(items, embedder, num_speakers, on_progress=progress)
     for aid in asset_ids:
         a = store.asset(pid, aid)
         a.turns = [SpeakerTurn(start=s, end=e, speaker=base + lb) for s, e, lb in turns[aid]]
         store.update_asset(pid, a)
     ctx.log(f"Tìm thấy {n} người nói")
-    return {"speakers": n, "base": base, "embedder": embedder.name}
+    return {"speakers": n, "base": base, "embedder": name}
 
 
 # ---------------------------------------------------------------- tách nhạc nền

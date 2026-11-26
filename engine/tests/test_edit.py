@@ -415,3 +415,29 @@ def test_safetensors_conversion_rejects_pickled_code(tmp_path):
     bad.write_bytes(pickle.dumps({"x": Evil()}))
     with pytest.raises(EngineError):
         load_state(bad)
+
+
+def test_diarize_uses_pyannote_then_falls_back(edit_client, state, tmp_path, monkeypatch):
+    """pyannote đã cài → dùng pipeline của nó; nạp lỗi (thiếu thư viện / nền tảng) → vector giọng + gom cụm như cũ."""
+    from easyvoice_engine.services import registry
+
+    c = edit_client
+    pid, a, _ = new_project_with_audio(c, tmp_path)
+
+    class FakeDiar:
+        name = "pyannote"
+
+        def diarize(self, items, num_speakers=None, on_progress=None):
+            return {k: [(0.0, 1.0, 0), (1.5, 3.0, 1)] for k, _ in items}, 2
+
+    monkeypatch.setattr(registry, "diarizer_key", lambda st: registry.DIAR_KEY)
+    state.models.register(registry.DIAR_KEY, lambda device: FakeDiar(), "asr")
+    res = run(c, pid, {"op": "diarize", "assetIds": [a["id"]]})["result"]
+    assert res["embedder"] == "pyannote" and res["speakers"] == 2
+
+    def broken(device):
+        raise ImportError("no pyannote")
+
+    state.models.register(registry.DIAR_KEY, broken, "asr")
+    res = run(c, pid, {"op": "diarize", "assetIds": [a["id"]]})["result"]
+    assert res["embedder"] == "log-mel"
