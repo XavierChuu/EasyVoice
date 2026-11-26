@@ -380,3 +380,38 @@ def test_nle_package_for_premiere_and_after_effects(edit_client, tmp_path):
     assert Path(again["dir"]).name == "Phong_van_so_1_Evoice (2)"
     r = c.post(f"/edit/projects/{pid}/ops", json={"op": "nle", "timeline": tl, "outDir": str(tmp_path / "nope")})
     assert r.status_code == 400
+
+
+def test_roformer_separator_random_weights():
+    """Mel-Band RoFormer (vendored) chạy được đủ đường chunk + ghép với trọng số ngẫu nhiên, cấu hình nhỏ."""
+    from easyvoice_engine.services.preprocess.roformer import RoformerSeparator
+
+    sep = RoformerSeparator(None, "cpu", config=dict(dim=32, depth=1, num_bands=8, dim_head=16, heads=2, chunk=44100))
+    sr = 16000
+    x = (0.1 * np.sin(2 * np.pi * 220 * np.arange(int(2.5 * sr)) / sr)).astype(np.float32)
+    voc, acc = sep.separate(x, sr)
+    assert voc.shape == acc.shape == x.shape and np.isfinite(voc).all()
+    assert np.allclose(voc + acc, x, atol=1e-3)  # nhạc nền = mix − giọng
+
+
+def test_safetensors_conversion_rejects_pickled_code(tmp_path):
+    import pickle
+
+    import torch
+
+    from easyvoice_engine.core.errors import EngineError
+    from easyvoice_engine.services.weights import load_state
+
+    good = tmp_path / "w.pth"
+    torch.save({"state_dict": {"a": torch.ones(2), "b": {"c": torch.zeros(1)}}, "step": 3}, good)
+    st = load_state(good, lambda o: o["state_dict"])
+    assert set(st) == {"a", "b.c"} and (good.parent / "w.pth.safetensors").exists()
+
+    class Evil:
+        def __reduce__(self):
+            return (print, ("pwned",))
+
+    bad = tmp_path / "bad.pth"
+    bad.write_bytes(pickle.dumps({"x": Evil()}))
+    with pytest.raises(EngineError):
+        load_state(bad)

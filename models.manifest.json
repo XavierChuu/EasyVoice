@@ -407,7 +407,7 @@
       ]
     },
     {
-      "_comment": "PhoWhisper-large (VinAI, BSD-3) — Whisper fine-tune 844 h tiếng Việt; bản CTranslate2 chuyển đổi bởi kiendt. Chỉ đọc tiếng Việt.",
+      "_comment": "PhoWhisper-large (VinAI, BSD-3) — Whisper fine-tune 844 h tiếng Việt; bản CTranslate2 chuyển đổi bởi kiendt. Chỉ đọc tiếng Việt. tokenizer.json lấy từ repo gốc vinai (bản CT2 thiếu file này → faster-whisper sẽ tự tải tokenizer từ mạng).",
       "id": "phowhisper-large",
       "name": "PhoWhisper large (VI, faster-whisper)",
       "role": "Transcript",
@@ -444,6 +444,12 @@
           "url": "https://huggingface.co/kiendt/PhoWhisper-large-ct2/resolve/abceb098c94235c16414dda9e1aada82ebcf6288/vocabulary.json",
           "sha256": null,
           "size_mb": 1.07
+        },
+        {
+          "path": "phowhisper-large/tokenizer.json",
+          "url": "https://huggingface.co/vinai/PhoWhisper-large/resolve/b9136a44b5f2ca664bd0b8f74baecf1715f6eeeb/tokenizer.json",
+          "sha256": null,
+          "size_mb": 2.2
         }
       ]
     },
