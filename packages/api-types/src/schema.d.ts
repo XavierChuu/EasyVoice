@@ -383,7 +383,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Offline */
+        /**
+         * Start Offline
+         * @description engine="rvc": model RVC đã train của giọng. engine="seedvc": Seed-VC đổi theo giọng mẫu (không cần train,
+         *     dùng được cho giọng nhanh); pitch / index / protect không áp dụng.
+         */
         post: operations["start_offline_sts_offline_post"];
         delete?: never;
         options?: never;
@@ -861,6 +865,17 @@ export interface components {
              * @default false
              */
             separate: boolean;
+            /**
+             * Engine
+             * @default rvc
+             * @enum {string}
+             */
+            engine: "rvc" | "seedvc";
+            /**
+             * Steps
+             * @default 25
+             */
+            steps: number;
             /** File */
             file: string;
         };
@@ -1253,6 +1268,20 @@ export interface components {
             activeVoicesDir: string;
             /** Restartrequired */
             restartRequired: boolean;
+            /**
+             * Preferred
+             * @default {}
+             */
+            preferred: {
+                [key: string]: string;
+            };
+            /**
+             * Active
+             * @default {}
+             */
+            active: {
+                [key: string]: string | null;
+            };
         };
         /** ExportRequest */
         ExportRequest: {
@@ -1302,7 +1331,7 @@ export interface components {
              * Filter
              * @enum {string}
              */
-            filter: "denoise" | "highpass" | "eq_voice" | "eq_warm" | "eq_bright" | "telephone" | "compress" | "normalize" | "loudness";
+            filter: "ai_denoise" | "denoise" | "highpass" | "eq_voice" | "eq_warm" | "eq_bright" | "telephone" | "compress" | "normalize" | "loudness";
             /** Amount */
             amount?: number | null;
         };
@@ -1469,8 +1498,15 @@ export interface components {
             installed: boolean;
             /** Required */
             required: boolean;
+            /**
+             * Recommended
+             * @default false
+             */
+            recommended: boolean;
             /** Languages */
             languages: string[] | null;
+            /** Task */
+            task: string | null;
         };
         /** NewProject */
         NewProject: {
@@ -1815,6 +1851,10 @@ export interface components {
             modelsDir?: string | null;
             /** Voicesdir */
             voicesDir?: string | null;
+            /** Preferred */
+            preferred?: {
+                [key: string]: string;
+            } | null;
         };
         /** SilencesOp */
         SilencesOp: {

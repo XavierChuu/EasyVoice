@@ -15,6 +15,7 @@ import {
 import { isElectron, MEDIA_FILTER, platform } from '../../lib/platform';
 import { useEdit, type Selection } from '../../stores/edit';
 import { canSts, canTts, useEngine } from '../../stores/engine';
+import { useTaskReady } from '../../lib/models';
 import { useSettings, type NleFrame } from '../../stores/settings';
 import { useUi } from '../../stores/ui';
 
@@ -79,6 +80,7 @@ const selText = (sel: Selection) => `${formatTime(sel.start)} – ${formatTime(s
 
 // ---------------------------------------------------------------- lọc âm
 const FILTER_DEFS: { id: EditFilter; amount?: { min: number; max: number; step: number; def: number; unit: string } }[] = [
+  { id: 'ai_denoise', amount: { min: 0.1, max: 1, step: 0.05, def: 1, unit: '%' } },
   { id: 'denoise', amount: { min: 0.1, max: 1, step: 0.05, def: 0.6, unit: '%' } },
   { id: 'eq_voice' },
   { id: 'highpass', amount: { min: 40, max: 400, step: 10, def: 90, unit: 'Hz' } },
@@ -93,7 +95,8 @@ const FILTER_DEFS: { id: EditFilter; amount?: { min: number; max: number; step: 
 export function FilterDialog({ sel, onClose }: { sel: Selection; onClose: () => void }) {
   const { t } = useTranslation();
   const timeline = useEdit((s) => s.timeline)!;
-  const [filter, setFilter] = useState<EditFilter>('denoise');
+  const aiReady = useTaskReady('denoise');
+  const [filter, setFilter] = useState<EditFilter>(aiReady ? 'ai_denoise' : 'denoise');
   const def = FILTER_DEFS.find((f) => f.id === filter)!;
   const [amount, setAmount] = useState<number | null>(def.amount?.def ?? null);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -134,7 +137,7 @@ export function FilterDialog({ sel, onClose }: { sel: Selection; onClose: () => 
     }>
       <span className="font-mono text-[11px] text-mute">{selText(sel)}</span>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] border border-line">
-        {FILTER_DEFS.map((f) => (
+        {FILTER_DEFS.filter((f) => f.id !== 'ai_denoise' || aiReady).map((f) => (
           <button key={f.id} type="button" onClick={() => pick(f.id)} aria-pressed={filter === f.id}
             className={`text-left border-0 border-b border-r border-line2 px-3 py-2.5 cursor-pointer min-h-[56px] ${filter === f.id ? 'bg-fg text-bg' : 'bg-transparent text-fg'}`}>
             <span className="block font-semibold text-[13px]">{t(`edit.filter.${f.id}.name`)}</span>
@@ -308,7 +311,9 @@ export function SpeakDialog({ sel, onClose }: { sel: Selection | null; onClose: 
 
 export function ConvertDialog({ sel, onClose }: { sel: Selection; onClose: () => void }) {
   const { t } = useTranslation();
-  const voices = useEngine((s) => s.voices).filter(canSts);
+  const seedReady = useTaskReady('vc');
+  // Giọng chưa train RVC vẫn đổi được bằng Seed-VC (theo giọng mẫu) nếu đã cài
+  const voices = useEngine((s) => s.voices).filter((v) => canSts(v) || (seedReady && canTts(v)));
   const timeline = useEdit((s) => s.timeline)!;
   const [voice, setVoice] = useState(voices[0]?.id ?? '');
   const [pitch, setPitch] = useState(0);

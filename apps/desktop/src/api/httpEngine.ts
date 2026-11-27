@@ -225,6 +225,7 @@ export class HttpEngine implements EngineClient {
   // ---------- STS ----------
   startSts = async (req: StsRequest) => (await this.req<{ jobId: string }>('POST', '/sts/offline', this.form({
     profileId: req.profileId, pitch: req.pitch, indexRate: req.indexRate, protect: req.protect, separate: req.separate,
+    engine: req.engine ?? 'rvc', steps: req.steps ?? 25,
   }, [['file', req.file]]))).jobId;
 
   async exportSts(jobId: string) {

@@ -151,6 +151,9 @@ export interface StsRequest {
   indexRate: number;
   protect: number;
   separate: boolean;
+  /** "rvc": model RVC đã train; "seedvc": Seed-VC theo giọng mẫu (không cần train, bỏ qua pitch/index/protect). */
+  engine?: 'rvc' | 'seedvc';
+  steps?: number;
 }
 
 export interface DictEntry {

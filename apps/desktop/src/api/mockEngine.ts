@@ -38,13 +38,21 @@ export function trainStage(p: number): TrainStage {
 }
 
 const MODEL_CATALOG: Omit<ModelInfo, 'installed'>[] = [
-  { id: 'f5-vi', name: 'F5-TTS Vietnamese', role: 'Text to Speech', group: 'tts', sizeMb: 1350, license: 'CC-BY-NC-4.0', commercial: false, required: true, languages: ['vi', 'en'] },
-  { id: 'vocos', name: 'Vocos mel 24 kHz', role: 'Vocoder', group: 'tts', sizeMb: 52, license: 'MIT', commercial: true, required: true, languages: null },
-  { id: 'whisper-small', name: 'Whisper small (faster-whisper)', role: 'Transcript', group: 'tts', sizeMb: 470, license: 'MIT', commercial: true, required: false, languages: null },
-  { id: 'contentvec', name: 'ContentVec base', role: 'Voice Changer · encoder', group: 'sts', sizeMb: 360, license: 'MIT', commercial: true, required: true, languages: null },
-  { id: 'rmvpe', name: 'RMVPE', role: 'Voice Changer · pitch', group: 'sts', sizeMb: 173, license: 'MIT', commercial: true, required: true, languages: null },
-  { id: 'rvc-pretrained', name: 'RVC v2 pretrained 40k', role: 'Voice training', group: 'sts', sizeMb: 110, license: 'MIT', commercial: true, required: false, languages: null },
-  { id: 'demucs', name: 'Demucs htdemucs', role: 'Music separation', group: 'common', sizeMb: 320, license: 'MIT', commercial: true, required: false, languages: null },
+  { id: 'f5-vi', name: 'F5-TTS Vietnamese', role: 'Text to Speech', group: 'tts', task: 'tts', sizeMb: 1350, license: 'CC-BY-NC-4.0', commercial: false, required: true, recommended: true, languages: ['vi', 'en'] },
+  { id: 'vieneu-v3-turbo', name: 'VieNeu-TTS v3 Turbo (VI/EN)', role: 'Text to Speech', group: 'tts', task: 'tts', sizeMb: 1050, license: 'Apache-2.0', commercial: true, required: false, recommended: true, languages: ['vi', 'en'] },
+  { id: 'voxcpm2', name: 'VoxCPM2 (30 ngôn ngữ)', role: 'Text to Speech', group: 'tts', task: 'tts', sizeMb: 4960, license: 'Apache-2.0', commercial: true, required: false, recommended: false, languages: ['vi', 'en', 'zh', 'ja', 'ko'] },
+  { id: 'vocos', name: 'Vocos mel 24 kHz', role: 'Vocoder', group: 'tts', task: null, sizeMb: 52, license: 'MIT', commercial: true, required: true, recommended: false, languages: null },
+  { id: 'whisper-small', name: 'Whisper small (faster-whisper)', role: 'Transcript', group: 'tts', task: 'asr', sizeMb: 470, license: 'MIT', commercial: true, required: false, recommended: false, languages: null },
+  { id: 'whisper-large-v3-turbo', name: 'Whisper large-v3-turbo (faster-whisper)', role: 'Transcript', group: 'tts', task: 'asr', sizeMb: 1622, license: 'MIT', commercial: true, required: false, recommended: true, languages: null },
+  { id: 'phowhisper-large', name: 'PhoWhisper large (VI, faster-whisper)', role: 'Transcript', group: 'tts', task: 'asr', sizeMb: 3091, license: 'BSD-3-Clause', commercial: true, required: false, recommended: false, languages: ['vi'] },
+  { id: 'contentvec', name: 'ContentVec base', role: 'Voice Changer · encoder', group: 'sts', task: null, sizeMb: 360, license: 'MIT', commercial: true, required: true, recommended: false, languages: null },
+  { id: 'rmvpe', name: 'RMVPE', role: 'Voice Changer · pitch', group: 'sts', task: null, sizeMb: 173, license: 'MIT', commercial: true, required: true, recommended: false, languages: null },
+  { id: 'rvc-pretrained', name: 'RVC v2 pretrained 40k', role: 'Voice training', group: 'sts', task: null, sizeMb: 110, license: 'MIT', commercial: true, required: false, recommended: true, languages: null },
+  { id: 'seed-vc', name: 'Seed-VC (đổi giọng không cần train)', role: 'Voice Changer · zero-shot', group: 'sts', task: 'vc', sizeMb: 1885, license: 'GPL-3.0', commercial: true, required: false, recommended: true, languages: null },
+  { id: 'demucs', name: 'Demucs htdemucs', role: 'Music separation', group: 'common', task: 'sep', sizeMb: 320, license: 'MIT', commercial: true, required: false, recommended: false, languages: null },
+  { id: 'melband-roformer-vocals', name: 'Mel-Band RoFormer (vocals)', role: 'Music separation', group: 'common', task: 'sep', sizeMb: 913, license: 'MIT', commercial: true, required: false, recommended: true, languages: null },
+  { id: 'pyannote-community-1', name: 'pyannote community-1 (nhận diện người nói)', role: 'Speaker diarization', group: 'common', task: 'spk', sizeMb: 33, license: 'CC-BY-4.0', commercial: true, required: false, recommended: true, languages: null },
+  { id: 'voice-isolator', name: 'Inworld Voice Isolator (khử nhiễu)', role: 'Noise removal', group: 'common', task: 'denoise', sizeMb: 256, license: 'Apache-2.0', commercial: true, required: false, recommended: true, languages: null },
 ];
 
 function loadInstalled(): Set<string> {
@@ -308,14 +316,16 @@ export class MockEngine implements EngineClient {
   }
 
   private settings: EngineSettings = { device: 'auto', modelsDir: '', voicesDir: '', activeModelsDir: '~/EasyVoice/models',
-    activeVoicesDir: '~/EasyVoice/voices', restartRequired: false };
+    activeVoicesDir: '~/EasyVoice/voices', restartRequired: false, preferred: {}, active: {} };
 
   async getSettings() {
     return { ...this.settings };
   }
 
   async updateSettings(patch: Partial<SettingsUpdate>) {
-    this.settings = { ...this.settings, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== null && v !== undefined)) };
+    const { preferred, ...rest } = patch;
+    this.settings = { ...this.settings, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== null && v !== undefined)) };
+    if (preferred) this.settings.preferred = Object.fromEntries(Object.entries(preferred).filter(([, v]) => v && v !== 'auto'));
     return { ...this.settings };
   }
 

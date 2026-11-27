@@ -523,7 +523,13 @@
       "hint": "Assign voices before going live. While live, hold a number key as you speak to switch to that voice; release to return to the default (target voice on the left). Top-row and numpad keys both work.",
       "global": "Global hotkeys: works while you are in Discord / OBS / a game (the number still types into that app as usual).",
       "window": "Hotkeys only work while the Evoice window is focused."
-    }
+    },
+    "engine": "Conversion engine",
+    "engineRvc": "Trained voices, closest match",
+    "engineSeed": "Any voice with a sample, no training",
+    "anyVoice": "Seed-VC uses the voice sample: quick voices without training work too.",
+    "steps": "Steps",
+    "stepsHint": "More steps: closer voice but slower (default 25)."
   },
   "guide": {
     "title": "VIRTUAL_AUDIO_SETUP",
@@ -574,7 +580,21 @@
     "restartBody": "The new folder is used after restarting the engine. Existing data is not moved automatically: copy models / voices over if you want to keep them.",
     "inUse": "In use",
     "about": "ABOUT",
-    "aboutHint": "Made by"
+    "aboutHint": "Made by",
+    "models": {
+      "title": "Models in use",
+      "hint": "“Auto” uses the best downloaded model for each task. Pick a model to always use it.",
+      "auto": "Auto · {{name}}",
+      "none": "not downloaded",
+      "task": {
+        "tts": "Text to speech",
+        "asr": "Transcription",
+        "sep": "Music separation",
+        "spk": "Speaker detection",
+        "denoise": "AI noise removal",
+        "vc": "Voice change without training"
+      }
+    }
   },
   "licenses": {
     "code": "LICENSES",
@@ -611,7 +631,10 @@
     "waiting": "WAITING…",
     "failed": "Model download failed",
     "cancelled": "Download stopped",
-    "failedHint": "Finished models are kept; partial files resume when you press Retry. Details are in the engine log (%APPDATA%\\EasyVoice\\logs\\engine.log)."
+    "failedHint": "Finished models are kept; partial files resume when you press Retry. Details are in the engine log (%APPDATA%\\EasyVoice\\logs\\engine.log).",
+    "installed": "downloaded",
+    "required": "required",
+    "recommended": "recommended"
   },
   "emotion": {
     "happy": "Happy",
@@ -680,7 +703,7 @@
     "irish": "Northern Irish"
   },
   "models": {
-    "separatorMissing": "Needs the music-separation model (Demucs). Download it in Settings → Re-run first-time setup."
+    "separatorMissing": "Needs a music-separation model (Mel-RoFormer or Demucs). Download it in Settings → Re-run first-time setup."
   },
   "edit": {
     "code": "04 / EDIT AUDIO",
@@ -828,6 +851,10 @@
       "telephone": {
         "name": "Telephone",
         "desc": "Phone-call effect"
+      },
+      "ai_denoise": {
+        "name": "AI noise removal",
+        "desc": "Keeps the voice, removes noise, music and echo (Voice Isolator)"
       }
     },
     "retext": {

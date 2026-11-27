@@ -7,8 +7,8 @@ import { Alert, Box, Btn, Check, DropZone, Label, OptionList, PageHead, Range, S
 import { errorText } from '../../lib/errors';
 import { MEDIA_FILTER, platform } from '../../lib/platform';
 import { formatDuration, pad2 } from '../../lib/text';
-import { canSts, useEngine } from '../../stores/engine';
-import { useSeparatorReady } from '../../lib/models';
+import { canSts, canTts, useEngine } from '../../stores/engine';
+import { useSeparatorReady, useTaskReady } from '../../lib/models';
 import { usePlayer } from '../../stores/player';
 import { useSettings } from '../../stores/settings';
 import { RT_PRESETS, useSts, type RtPreset } from '../../stores/sts';
@@ -36,7 +36,10 @@ export function StsPage() {
   const s = useSts();
   const voices = useEngine((x) => x.voices);
   const rt = useEngine((x) => x.rt);
-  const stsVoices = voices.filter(canSts);
+  const seedReady = useTaskReady('vc');
+  const seed = s.mode === 'offline' && s.engine === 'seedvc' && seedReady;
+  // Seed-VC đổi theo giọng mẫu → mọi giọng có giọng mẫu TTS (kể cả giọng nhanh chưa train) đều chọn được
+  const stsVoices = voices.filter(seed ? canTts : canSts);
   const target = stsVoices.find((v) => v.id === s.profileId) ?? stsVoices[0];
 
   const setPitch = (pitch: number) => {
@@ -55,6 +58,15 @@ export function StsPage() {
       <div className="flex flex-wrap gap-4 items-start">
         <Box className="flex-[1_1_280px]" title="PARAMS">
           <div className="px-3.5 py-4 flex flex-col gap-5">
+            {s.mode === 'offline' && seedReady && (
+              <div className="flex flex-col gap-2">
+                <Label>{t('sts.engine')}</Label>
+                <Segmented value={s.engine} onChange={(engine) => s.set({ engine })} options={[
+                  { id: 'rvc', label: 'RVC', desc: t('sts.engineRvc') },
+                  { id: 'seedvc', label: 'Seed-VC', desc: t('sts.engineSeed') },
+                ]} />
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               <Label>{t('sts.target')}</Label>
               {stsVoices.length ? (
@@ -63,24 +75,24 @@ export function StsPage() {
               ) : (
                 <span className="text-[13px] text-acc">{t('errors.NO_STS_VOICE')}</span>
               )}
-              <span className="text-[12px] text-mute">{t('sts.onlyTrained')}</span>
+              <span className="text-[12px] text-mute">{t(seed ? 'sts.anyVoice' : 'sts.onlyTrained')}</span>
             </div>
-            <Range label={t('sts.pitch')} valueText={`${s.pitch > 0 ? '+' : ''}${s.pitch} st`} min={-12} max={12} step={1} value={s.pitch}
-              onChange={setPitch} hint={t('sts.pitchHint')} />
+            {!seed && <Range label={t('sts.pitch')} valueText={`${s.pitch > 0 ? '+' : ''}${s.pitch} st`} min={-12} max={12} step={1} value={s.pitch}
+              onChange={setPitch} hint={t('sts.pitchHint')} />}
             {s.mode === 'rt' && (
               <Range label={t('sts.gate')} valueText={`${s.gateDb} dB`} min={-70} max={-20} step={1} value={s.gateDb}
                 onChange={(gateDb) => { s.set({ gateDb }); if (rt.running) void engine().updateRealtime({ gateDb }); }} hint={t('sts.gateHint')} />
             )}
           </div>
         </Box>
-        {s.mode === 'offline' ? <OfflinePanel targetId={target?.id} targetName={target?.name ?? ''} />
+        {s.mode === 'offline' ? <OfflinePanel targetId={target?.id} targetName={target?.name ?? ''} seed={seed} />
           : <RealtimePanel targetId={target?.id} targetName={target?.name ?? ''} voices={stsVoices.filter((v) => !v.trainJobId)} />}
       </div>
     </div>
   );
 }
 
-function OfflinePanel({ targetId, targetName }: { targetId?: string; targetName: string }) {
+function OfflinePanel({ targetId, targetName, seed }: { targetId?: string; targetName: string; seed: boolean }) {
   const { t } = useTranslation();
   const s = useSts();
   const sepReady = useSeparatorReady();
@@ -105,7 +117,8 @@ function OfflinePanel({ targetId, targetName }: { targetId?: string; targetName:
   const start = async () => {
     if (!s.file || !targetId) return;
     try {
-      const jobId = await engine().startSts({ profileId: targetId, file: s.file, pitch: s.pitch, indexRate: s.indexRate, protect: s.protect, separate: s.separate && sepReady });
+      const jobId = await engine().startSts({ profileId: targetId, file: s.file, pitch: s.pitch, indexRate: s.indexRate, protect: s.protect,
+        separate: s.separate && sepReady, engine: seed ? 'seedvc' : 'rvc', steps: s.steps });
       s.set({ jobId });
       setNotice('');
     } catch (err) {
@@ -166,7 +179,11 @@ function OfflinePanel({ targetId, targetName }: { targetId?: string; targetName:
               className="bg-transparent border-0 p-0 text-left text-mute hover:text-fg cursor-pointer font-mono text-[11px] tracking-label">
               {advanced ? '▾' : '▸'} {t('common.advanced')}
             </button>
-            {advanced && (
+            {advanced && seed && (
+              <Range label={t('sts.steps')} valueText={String(s.steps)} min={10} max={50} step={5} value={s.steps}
+                onChange={(steps) => s.set({ steps })} hint={t('sts.stepsHint')} />
+            )}
+            {advanced && !seed && (
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
                 <Range label="INDEX RATE" valueText={s.indexRate.toFixed(2)} min={0} max={1} step={0.05} value={s.indexRate}
                   onChange={(indexRate) => s.set({ indexRate })} hint={t('sts.indexHint')} />

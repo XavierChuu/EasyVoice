@@ -66,7 +66,7 @@ export function TtsPage() {
   const norm = useMemo(() => engine().normalizePreview(s.text, profile?.language ?? 'vi', dict), [s.text, profile?.language, dict]);
 
   // Model TTS khai báo ngôn ngữ đọc được (models.manifest.json) → cảnh báo trước khi đọc ngôn ngữ ngoài danh sách.
-  const ttsModels = (models ?? []).filter((m) => m.group === 'tts' && m.languages);
+  const ttsModels = (models ?? []).filter((m) => m.task === 'tts' && m.languages);
   const installedTts = ttsModels.filter((m) => m.installed);
   const textLang = looksVietnamese(s.text) ? 'vi' : profile?.language === 'vi' ? 'vi' : 'en';
   const langUnsupported = installedTts.length > 0 && !installedTts.some((m) => m.languages!.includes(textLang));

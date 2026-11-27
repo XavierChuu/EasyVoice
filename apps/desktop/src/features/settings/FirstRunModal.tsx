@@ -14,13 +14,16 @@ export function FirstRunModal() {
   const system = useEngine((s) => s.system);
   const jobs = useEngine((s) => s.jobs);
   const set = useSettings((s) => s.set);
-  const [groups, setGroups] = useState<Record<string, boolean>>({ tts: true, sts: true, common: true });
+  // Chọn từng model: bắt buộc + "khuyên dùng" (model tốt nhất của mỗi việc) được chọn sẵn; model lớn / thay thế tự chọn
+  const [choice, setChoice] = useState<Record<string, boolean>>({});
   const [jobId, setJobId] = useState<string | null>(null);
   const models = system?.models ?? [];
+  const isPicked = (m: (typeof models)[number]) => m.required || (choice[m.id] ?? m.recommended);
 
   const picked = useMemo(
-    () => models.filter((m) => !m.installed && groups[m.group] && (m.required || groups.common)),
-    [models, groups],
+    () => models.filter((m) => !m.installed && isPicked(m)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [models, choice],
   );
   const sizeMb = picked.reduce((a, m) => a + m.sizeMb, 0);
   const job = jobId ? jobs[jobId] : undefined;
@@ -60,12 +63,17 @@ export function FirstRunModal() {
       <div className="border border-line">
         {(['tts', 'sts', 'common'] as const).filter((g) => models.some((m) => m.group === g)).map((g) => {
           const list = models.filter((m) => m.group === g);
+          const groupMb = list.filter((m) => !m.installed && isPicked(m)).reduce((a, m) => a + m.sizeMb, 0);
           return (
-            <div key={g} className="p-3 border-b border-line2 last:border-b-0">
-              <Check id={`fr-${g}`} checked={groups[g]} disabled={running} onChange={(v) => setGroups({ ...groups, [g]: v })}
-                sub={list.map((m) => `${m.name}${m.installed ? ' ✓' : ''}`).join(' · ')}>
-                {t(`firstRun.group.${g}`)} · {(list.filter((m) => !m.installed).reduce((a, m) => a + m.sizeMb, 0) / 1000).toFixed(1)} GB
-              </Check>
+            <div key={g} className="p-3 border-b border-line2 last:border-b-0 flex flex-col gap-1.5">
+              <span className="font-mono text-[11px] tracking-label text-mute">{t(`firstRun.group.${g}`)} · {(groupMb / 1000).toFixed(1)} GB</span>
+              {list.map((m) => (
+                <Check key={m.id} id={`fr-${m.id}`} checked={m.installed || isPicked(m)} disabled={running || m.installed || m.required}
+                  onChange={(v) => setChoice({ ...choice, [m.id]: v })}
+                  sub={`${m.role} · ${m.sizeMb >= 1000 ? `${(m.sizeMb / 1000).toFixed(1)} GB` : `${Math.round(m.sizeMb)} MB`} · ${m.license}${m.installed ? ` · ${t('firstRun.installed')}` : m.required ? ` · ${t('firstRun.required')}` : m.recommended ? ` · ${t('firstRun.recommended')}` : ''}`}>
+                  {m.name}
+                </Check>
+              ))}
             </div>
           );
         })}

@@ -1,4 +1,4 @@
-"""VieNeu-TTS v3 Turbo (pnnbao-ump, Apache-2.0) qua SDK `vieneu`, nạp hoàn toàn từ thư mục model local:
+"""VieNeu-TTS v3 Turbo (pnnbao-ump, Apache-2.0) qua SDK `vieneu` (vendored, engine/third_party/vieneu), nạp hoàn toàn từ thư mục model local:
 clone giọng từ ref 3–8 s, 48 kHz, tiếng Việt + tiếng Anh (đọc lẫn được). GPU: PyTorch (thư mục update/);
 không có CUDA: ONNX Runtime trên CPU (onnx_update/). Codec MOSS-Audio-Tokenizer-Nano nằm trong moss/.
 
@@ -23,6 +23,8 @@ class VieNeuBackend:
 
     def __init__(self, model_dir: Path, device: str) -> None:
         os.environ.setdefault("HF_HUB_OFFLINE", "1")  # SDK có gọi Hub (đếm lượt tải) khi nạp — chặn, chỉ đọc local
+        from ..rvc import THIRD_PARTY  # noqa: F401 — SDK vieneu vendored ở engine/third_party/vieneu
+
         try:
             from vieneu import Vieneu
         except ImportError as exc:

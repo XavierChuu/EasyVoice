@@ -37,14 +37,14 @@ Get the latest installer from the **[Releases page](https://github.com/XavierChu
 ## Features
 
 - **My Voices** — Quick voice from a 5–12 s clip (no training), or a High-quality voice trained on 10–30 min of audio (background, pausable). Emotion variants, tags, and sharing as a single `.evoice` file with a license you choose. Imports are security-scanned.
-- **Text to Speech** — F5-TTS. Sentence-by-sentence rendering and re-rendering, speed and pauses, text normalization, personal dictionary, a different voice per selected passage. *Direct* mode (fast) or *Via RVC* (closer, more stable voice).
-- **Voice Changer** — RVC v2. File mode (optionally separates and remixes the music) and live real-time mode for Discord / OBS / Zoom through a virtual audio device, with hotkeys 1–9 to switch voices and direct recording to WAV.
-- **Edit Audio** — multitrack editor: transcribe and edit like text (delete or rewrite words in the same voice, remove fillers), trim silences with a review step, duck music under speech, detect speakers, separate vocals from music, filters, and export with loudness presets and `.srt` subtitles — or as a package for **Premiere Pro / After Effects / DaVinci Resolve**: 24-bit stems per track (sample-aligned from 0), a ready-made sequence (FCP XML) and an After Effects script that builds the comp with subtitle text layers.
+- **Text to Speech** — VieNeu-TTS v3 Turbo (Vietnamese/English, fast), VoxCPM2 (30 languages) and F5-TTS; the app uses the best downloaded model for the text's language, or the one you pick in Settings. Sentence-by-sentence rendering and re-rendering, speed and pauses, text normalization, personal dictionary, a different voice per selected passage. *Direct* mode (fast) or *Via RVC* (closer, more stable voice).
+- **Voice Changer** — RVC v2, plus Seed-VC for files: convert to any voice from its sample, no training needed. File mode (optionally separates and remixes the music) and live real-time mode for Discord / OBS / Zoom through a virtual audio device, with hotkeys 1–9 to switch voices and direct recording to WAV.
+- **Edit Audio** — multitrack editor: transcribe with Whisper large-v3-turbo / PhoWhisper (Vietnamese) and edit like text (delete or rewrite words in the same voice, remove fillers), trim silences with a review step, duck music under speech, detect speakers (pyannote), separate vocals from music (Mel-Band RoFormer), AI noise removal (Voice Isolator) and other filters, and export with loudness presets and `.srt` subtitles — or as a package for **Premiere Pro / After Effects / DaVinci Resolve**: 24-bit stems per track (sample-aligned from 0), a ready-made sequence (FCP XML) and an After Effects script that builds the comp with subtitle text layers.
 - English and Tiếng Việt interface, built-in auto-update, bundled FFmpeg.
 
 ## Important notes
 
-- **Model licenses.** Some Text-to-Speech models (F5-TTS English/Chinese and the Vietnamese ViVoice model) are licensed **non-commercial** by their authors, so audio generated with them is for personal, non-commercial use. The other models are MIT-licensed. The full list is in the app under **Licenses** and in [`models.manifest.json`](models.manifest.json).
+- **Model licenses.** Some Text-to-Speech models (F5-TTS English/Chinese and the Vietnamese ViVoice model) are licensed **non-commercial** by their authors, so audio generated with them is for personal, non-commercial use. VieNeu-TTS and VoxCPM2 (Apache-2.0) allow commercial use. The other models are MIT, Apache-2.0, BSD-3-Clause, GPL-3.0 (Seed-VC) or CC-BY-4.0 (pyannote, attribution required). The full list is in the app under **Licenses** and in [`models.manifest.json`](models.manifest.json).
 - **Consent.** Only clone your own voice or a voice you have permission to use.
 - **License of the source code:** Evoice's own code is released under the **GNU GPL v3 or later** (see [License](#license)). This does not change the licenses of the AI models above.
 
@@ -80,7 +80,7 @@ Models and user data are never stored in this repository.
 
 ## License
 
-Copyright © 2026 Xavier Chu. Evoice's source code is licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`). Third-party code and bundled components (RVC, FFmpeg LGPL, libraries) keep their own licenses, and AI models are licensed separately by their authors: see [`NOTICE`](NOTICE).
+Copyright © 2026 Xavier Chu. Evoice's source code is licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`). Third-party code and bundled components (RVC, RoFormer, VoxCPM2, VieNeu, Seed-VC, FFmpeg LGPL, libraries) keep their own licenses, and AI models are licensed separately by their authors: see [`NOTICE`](NOTICE).
 
 ## Author
 
@@ -120,14 +120,14 @@ Tải bộ cài mới nhất ở **[trang Releases](https://github.com/XavierChu
 ## Tính năng
 
 - **Giọng của tôi** — giọng Nhanh từ đoạn 5–12 giây (không cần train), hoặc giọng Chất lượng cao huấn luyện từ 10–30 phút audio (chạy nền, tạm dừng được). Biến thể cảm xúc, thẻ tìm kiếm, chia sẻ thành một file `.evoice` với giấy phép do bạn chọn. File nhập vào được quét an toàn.
-- **Đọc văn bản** — F5-TTS. Render và đọc lại từng câu, chỉnh tốc độ và độ nghỉ, chuẩn hóa văn bản, từ điển riêng, gán giọng khác nhau cho từng đoạn được chọn. Chế độ *Trực tiếp* (nhanh) hoặc *Qua RVC* (giọng giống và ổn định hơn).
-- **Đổi giọng** — RVC v2. Chế độ file (có thể tách rồi trộn lại nhạc nền) và chế độ trực tiếp thời gian thực cho Discord / OBS / Zoom qua thiết bị âm thanh ảo, phím tắt 1–9 để đổi giọng, ghi thẳng ra WAV.
-- **Edit Audio** — trình sửa nhiều track: chép lời và sửa như văn bản (xóa hoặc viết lại từ bằng chính giọng đó, bỏ tiếng đệm), dọn khoảng lặng có bước xem lại, hạ nhạc nền theo giọng nói, nhận diện người nói, tách giọng khỏi nhạc, bộ lọc, xuất với mức âm lượng chuẩn và phụ đề `.srt` — hoặc thành gói cho **Premiere Pro / After Effects / DaVinci Resolve**: stem 24-bit cho từng track (khớp từng mẫu từ 0), sequence dựng sẵn (FCP XML) và script After Effects tạo composition kèm phụ đề thành text layer.
+- **Đọc văn bản** — VieNeu-TTS v3 Turbo (Việt/Anh, nhanh), VoxCPM2 (30 ngôn ngữ) và F5-TTS; app tự dùng model tốt nhất đã tải cho ngôn ngữ của văn bản, hoặc model bạn chọn trong Cài đặt. Render và đọc lại từng câu, chỉnh tốc độ và độ nghỉ, chuẩn hóa văn bản, từ điển riêng, gán giọng khác nhau cho từng đoạn được chọn. Chế độ *Trực tiếp* (nhanh) hoặc *Qua RVC* (giọng giống và ổn định hơn).
+- **Đổi giọng** — RVC v2, thêm Seed-VC cho chế độ file: đổi sang bất kỳ giọng nào từ giọng mẫu, không cần huấn luyện. Chế độ file (có thể tách rồi trộn lại nhạc nền) và chế độ trực tiếp thời gian thực cho Discord / OBS / Zoom qua thiết bị âm thanh ảo, phím tắt 1–9 để đổi giọng, ghi thẳng ra WAV.
+- **Edit Audio** — trình sửa nhiều track: chép lời bằng Whisper large-v3-turbo / PhoWhisper (tiếng Việt) và sửa như văn bản (xóa hoặc viết lại từ bằng chính giọng đó, bỏ tiếng đệm), dọn khoảng lặng có bước xem lại, hạ nhạc nền theo giọng nói, nhận diện người nói (pyannote), tách giọng khỏi nhạc (Mel-Band RoFormer), khử nhiễu AI (Voice Isolator) và các bộ lọc khác, xuất với mức âm lượng chuẩn và phụ đề `.srt` — hoặc thành gói cho **Premiere Pro / After Effects / DaVinci Resolve**: stem 24-bit cho từng track (khớp từng mẫu từ 0), sequence dựng sẵn (FCP XML) và script After Effects tạo composition kèm phụ đề thành text layer.
 - Giao diện Tiếng Việt và English, tự cập nhật trong app, đóng kèm FFmpeg.
 
 ## Lưu ý quan trọng
 
-- **Giấy phép model.** Một số model Đọc văn bản (F5-TTS Anh/Trung và ViVoice tiếng Việt) được tác giả cấp phép **phi thương mại**, nên audio tạo bằng chúng chỉ dùng cá nhân, không thương mại. Các model còn lại dùng giấy phép MIT. Danh sách đầy đủ ở mục **Giấy phép** trong app và trong [`models.manifest.json`](models.manifest.json).
+- **Giấy phép model.** Một số model Đọc văn bản (F5-TTS Anh/Trung và ViVoice tiếng Việt) được tác giả cấp phép **phi thương mại**, nên audio tạo bằng chúng chỉ dùng cá nhân, không thương mại. VieNeu-TTS và VoxCPM2 (Apache-2.0) dùng thương mại được. Các model còn lại dùng giấy phép MIT, Apache-2.0, BSD-3-Clause, GPL-3.0 (Seed-VC) hoặc CC-BY-4.0 (pyannote, phải ghi nguồn). Danh sách đầy đủ ở mục **Giấy phép** trong app và trong [`models.manifest.json`](models.manifest.json).
 - **Sự đồng ý.** Chỉ nhân bản giọng của chính bạn hoặc giọng bạn được phép dùng.
 - **Giấy phép mã nguồn:** mã của Evoice được phát hành theo **GNU GPL v3 trở lên** (xem [Giấy phép](#giấy-phép)). Điều này không thay đổi giấy phép của các model AI nêu trên.
 
@@ -163,7 +163,7 @@ Model và dữ liệu người dùng không bao giờ nằm trong repo.
 
 ## Giấy phép
 
-Bản quyền © 2026 Xavier Chu. Mã nguồn Evoice được cấp phép theo [GNU General Public License v3.0 trở lên](LICENSE) (`GPL-3.0-or-later`). Mã của bên thứ ba và các thành phần đóng kèm (RVC, FFmpeg LGPL, thư viện) giữ giấy phép riêng, còn model AI do tác giả của chúng cấp phép riêng: xem [`NOTICE`](NOTICE).
+Bản quyền © 2026 Xavier Chu. Mã nguồn Evoice được cấp phép theo [GNU General Public License v3.0 trở lên](LICENSE) (`GPL-3.0-or-later`). Mã của bên thứ ba và các thành phần đóng kèm (RVC, RoFormer, VoxCPM2, VieNeu, Seed-VC, FFmpeg LGPL, thư viện) giữ giấy phép riêng, còn model AI do tác giả của chúng cấp phép riêng: xem [`NOTICE`](NOTICE).
 
 ## Tác giả
 

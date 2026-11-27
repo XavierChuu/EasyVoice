@@ -45,6 +45,8 @@ class ManifestModel(BaseModel):
     license: str
     commercial: bool | None = None
     required: bool = False
+    # Không bắt buộc nhưng màn hình chạy lần đầu chọn sẵn (model tốt nhất của mỗi việc); còn lại người dùng tự chọn
+    recommended: bool = False
     arch: str | None = None
     languages: list[str] | None = None  # model TTS: ngôn ngữ đọc được (app cảnh báo khi văn bản ngoài danh sách)
     lowercase: bool = False  # model TTS train trên văn bản chữ thường
@@ -92,6 +94,7 @@ class ModelInfo(ApiModel):
     commercial: bool | None
     installed: bool
     required: bool
+    recommended: bool = False
     languages: list[str] | None = None
     task: str | None = None
 
@@ -134,7 +137,7 @@ class ModelCatalog:
 
     def info(self) -> list[ModelInfo]:
         return [ModelInfo(id=m.id, name=m.name, role=m.role, group=m.group, license=m.license, commercial=m.commercial,
-                          required=m.required, installed=self.installed(m.id), languages=m.languages, task=m.task,
+                          required=m.required, recommended=m.recommended, installed=self.installed(m.id), languages=m.languages, task=m.task,
                           size_mb=sum(f.size_mb or 0 for f in m.files)) for m in self.models.values()]
 
 

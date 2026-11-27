@@ -42,6 +42,7 @@
       "license": "CC-BY-NC-SA-4.0",
       "commercial": false,
       "required": false,
+      "recommended": true,
       "arch": "F5TTS_Base",
       "languages": [
         "vi"
@@ -78,6 +79,7 @@
       "license": "Apache-2.0",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "arch": "VieNeuV3Turbo",
       "task": "tts",
       "priority": {
@@ -407,6 +409,7 @@
       "license": "MIT",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "task": "asr",
       "priority": 20,
       "files": [
@@ -537,6 +540,7 @@
       "license": "MIT",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "files": [
         {
           "path": "rvc-pretrained-v2-40k/f0G40k.pth",
@@ -561,6 +565,7 @@
       "license": "GPL-3.0",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "task": "vc",
       "priority": 10,
       "files": [
@@ -636,6 +641,7 @@
       "license": "MIT",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "task": "sep",
       "priority": 20,
       "files": [
@@ -688,6 +694,7 @@
       "license": "CC-BY-4.0",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "task": "spk",
       "priority": 30,
       "files": [
@@ -731,6 +738,7 @@
       "license": "Apache-2.0",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "task": "denoise",
       "priority": 10,
       "files": [
