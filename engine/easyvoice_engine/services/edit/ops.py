@@ -51,6 +51,9 @@ def transcribe_asset(state: "EngineState", pid: str, aid: str, language: str | N
 
 
 def run_transcribe(state: "EngineState", ctx: JobContext, pid: str, asset_ids: list[str], language: str | None) -> dict:
+    from ..registry import asr_key
+
+    ctx.log(f"Model chép lời: {asr_key(state, language if language in ('vi', 'en') else None).split(':', 1)[1]}")
     n = 0
     for i, aid in enumerate(asset_ids):
         ctx.progress(i / len(asset_ids), "transcribe")

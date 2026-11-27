@@ -81,7 +81,7 @@ def active_models(state: EngineState) -> dict[str, str | None]:
     """Model đang dùng cho từng nhóm việc. TTS và ASR phụ thuộc ngôn ngữ → báo theo tiếng Việt (ngôn ngữ chính)."""
     from ..services.registry import best
 
-    return {t: best(state, t, "vi" if t == "tts" else None) for t in TASKS}
+    return {t: best(state, t, "vi" if t in ("tts", "asr") else None) for t in TASKS}
 
 
 @router.get("/system/settings", response_model=EngineSettings)
