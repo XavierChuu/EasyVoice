@@ -4985,6 +4985,17 @@
             "title": "Mode",
             "default": "direct"
           },
+          "modelId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelid"
+          },
           "speed": {
             "type": "number",
             "title": "Speed",

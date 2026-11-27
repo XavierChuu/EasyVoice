@@ -1995,6 +1995,8 @@ export interface components {
              * @enum {string}
              */
             mode: "direct" | "chain";
+            /** Modelid */
+            modelId?: string | null;
             /**
              * Speed
              * @default 1

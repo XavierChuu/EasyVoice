@@ -214,3 +214,14 @@ def test_seedvc_runs_with_random_weights():
     y = vc.convert((0.2 * np.sin(2 * np.pi * 180 * t)).astype(np.float32), sr,
                    (0.2 * np.sin(2 * np.pi * 120 * t)).astype(np.float32), sr, steps=2)
     assert y.dtype == np.float32 and abs(len(y) / 22050 - 1.5) < 0.1 and np.isfinite(y).all()
+
+
+def test_tts_model_choice_per_request(client, state, wav_file):
+    v = create_voice(client, wav_file)
+    body = {"profileId": v["id"], "text": "Hello there.", "modelId": "demucs-htdemucs"}
+    assert client.post("/tts", json=body).json()["code"] == "BAD_REQUEST"  # không phải model TTS
+    body["modelId"] = "voxcpm2"
+    assert client.post("/tts", json=body).json()["code"] == "MODEL_MISSING"  # chưa tải
+    body["modelId"] = "auto"
+    job = wait_job(client, client.post("/tts", json=body).json()["jobId"])
+    assert job["status"] == "done"

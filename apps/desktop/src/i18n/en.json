@@ -443,7 +443,11 @@
     },
     "defaultVoice": "Default voice",
     "voiceSearch": "Search voices…",
-    "defaultVoiceHint": "Reads all the text except passages you selected and assigned another voice."
+    "defaultVoiceHint": "Reads all the text except passages you selected and assigned another voice.",
+    "model": "Voice model",
+    "modelAuto": "Auto (from Settings)",
+    "nonCommercial": "non-commercial",
+    "modelHint": "VieNeu: fast, Vietnamese · VoxCPM2: 30 languages, closer voice but slower · F5-TTS: previous model (non-commercial). Models that can't read the text's language are greyed out."
   },
   "dict": {
     "title": "PRONUNCIATION_DICTIONARY",

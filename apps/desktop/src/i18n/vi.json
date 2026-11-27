@@ -442,7 +442,11 @@
     },
     "defaultVoice": "Giọng mặc định",
     "voiceSearch": "Tìm giọng…",
-    "defaultVoiceHint": "Đọc toàn bộ văn bản, trừ các đoạn đã bôi đen và gán giọng riêng."
+    "defaultVoiceHint": "Đọc toàn bộ văn bản, trừ các đoạn đã bôi đen và gán giọng riêng.",
+    "model": "Model đọc",
+    "modelAuto": "Tự động (theo Cài đặt)",
+    "nonCommercial": "phi thương mại",
+    "modelHint": "VieNeu: nhanh, tiếng Việt · VoxCPM2: 30 ngôn ngữ, giống giọng hơn nhưng chậm · F5-TTS: model cũ (phi thương mại). Model không đọc được ngôn ngữ của văn bản bị mờ."
   },
   "dict": {
     "title": "TỪ_ĐIỂN_PHÁT_ÂM",

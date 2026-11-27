@@ -138,6 +138,8 @@ export interface TtsRequest {
   /** Các đoạn gán giọng riêng (bôi đen → chuột phải). Bỏ trống = cả văn bản đọc bằng giọng chính. */
   parts?: TtsPart[];
   mode: 'direct' | 'chain';
+  /** Model TTS cho lần đọc này; 'auto' / bỏ trống = theo Cài đặt. */
+  modelId?: string;
   speed: number;
   seed: number;
   pauseMs: number;

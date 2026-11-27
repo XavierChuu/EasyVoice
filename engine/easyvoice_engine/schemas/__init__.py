@@ -63,6 +63,8 @@ class TtsRequest(ApiModel):
     # Bỏ trống = cả văn bản đọc bằng profile_id/variant_id. Có thì text = các part nối lại (UI tách sẵn).
     parts: list[TtsPart] = []
     mode: Literal["direct", "chain"] = "direct"
+    # Model TTS cho lần đọc này (id trong manifest); None / "auto" = theo Cài đặt (model tốt nhất đã cài)
+    model_id: str | None = None
     speed: float = 1.0
     seed: int = 1234
     pause_ms: int = 250
