@@ -10,7 +10,7 @@ from ..core.job_queue import TtsSentence
 from ..core.state import EngineState
 from ..schemas import JobRef, RedoRequest, TtsRequest
 from ..services import audio_io
-from ..services.registry import ASR_KEY, CONTENTVEC_KEY, RMVPE_KEY, ensure_rvc_voice, pick_tts_model, tts_key
+from ..services.registry import CONTENTVEC_KEY, RMVPE_KEY, asr_key, ensure_rvc_voice, pick_tts_model, tts_key
 from ..services.tts.pipeline import TtsRender, VoiceRef, plan_parts, run_tts, text_language
 from ..services.tts.ref_prep import prepare_ref
 from .deps import get_state
@@ -47,7 +47,7 @@ def start_tts(req: TtsRequest, state: EngineState = Depends(get_state)) -> JobRe
     # Tạo render TRƯỚC khi submit: worker có thể chạy job ngay lập tức.
     render = TtsRender(state.paths.jobs, lang, refs, default, req.speed, req.seed, max(0, min(2000, req.pause_ms)),
                        [tuple(x) for x in req.user_dict])
-    render.model_id = pick_tts_model(state, lang)
+    render.model_id = _model_for(state, req.model_id, lang)
     if req.mode == "chain":
         if not profile.rvc_model:
             raise EngineError("NO_STS_VOICE", "chế độ Qua RVC cần giọng đã huấn luyện")
@@ -60,7 +60,7 @@ def start_tts(req: TtsRequest, state: EngineState = Depends(get_state)) -> JobRe
         for r in refs.values():
             try:
                 r.ref_audio, r.ref_text = prepare_ref(r.cache_dir, r.ref_audio, r.ref_text, r.language,
-                                                      lambda path, lang: state.models.get(ASR_KEY).words(path, lang))
+                                                      lambda path, lang: state.models.get(asr_key(state, lang)).words(path, lang))
             except EngineError as exc:  # thiếu Whisper: để F5-TTS tự cắt (chất lượng kém hơn với ref dài)
                 ctx.log(f"Không chuẩn bị được ref: {exc}")
         _runner(state, render)(ctx)
@@ -70,6 +70,20 @@ def start_tts(req: TtsRequest, state: EngineState = Depends(get_state)) -> JobRe
     job = state.queue.submit("tts", profile.name, run, profile_id=profile.id, sentences=sentences)
     state.extras[f"tts:{job.id}"] = render
     return JobRef(job_id=job.id)
+
+
+def _model_for(state: EngineState, model_id: str | None, lang: str) -> str:
+    """Model người dùng chọn trên trang Đọc văn bản (phải đã tải và đọc được ngôn ngữ của văn bản), không thì tự chọn."""
+    if not model_id or model_id == "auto":
+        return pick_tts_model(state, lang)
+    cat = state.catalog
+    m = cat.models.get(model_id)
+    if m is None or m.task != "tts":
+        raise EngineError("BAD_REQUEST", f"không có model TTS {model_id}")
+    cat.require(model_id)
+    if not m.reads(lang):
+        raise EngineError("BAD_REQUEST", f"{m.name} không đọc được ngôn ngữ của văn bản ({lang})")
+    return model_id
 
 
 def _chain_converter(state: EngineState):

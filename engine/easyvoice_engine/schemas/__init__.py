@@ -63,6 +63,8 @@ class TtsRequest(ApiModel):
     # Bỏ trống = cả văn bản đọc bằng profile_id/variant_id. Có thì text = các part nối lại (UI tách sẵn).
     parts: list[TtsPart] = []
     mode: Literal["direct", "chain"] = "direct"
+    # Model TTS cho lần đọc này (id trong manifest); None / "auto" = theo Cài đặt (model tốt nhất đã cài)
+    model_id: str | None = None
     speed: float = 1.0
     seed: int = 1234
     pause_ms: int = 250
@@ -138,9 +140,14 @@ class EngineSettings(ApiModel):
     active_models_dir: str  # thư mục engine đang dùng (đổi thư mục cần khởi động lại engine)
     active_voices_dir: str
     restart_required: bool
+    # Model chọn cố định theo nhóm việc (tts | asr | sep | spk | denoise | vc); thiếu = "auto" (model tốt nhất đã cài)
+    preferred: dict[str, str] = {}
+    # Model app đang dùng cho từng nhóm việc lúc này (sau khi áp lựa chọn + model đã cài); None = chưa cài model nào
+    active: dict[str, str | None] = {}
 
 
 class SettingsUpdate(ApiModel):
     device: Literal["auto", "gpu", "cpu"] | None = None
     models_dir: str | None = None
     voices_dir: str | None = None
+    preferred: dict[str, str] | None = None  # gửi cả bảng; "auto" hoặc bỏ trống = tự chọn

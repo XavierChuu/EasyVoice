@@ -207,7 +207,7 @@ export class HttpEngine implements EngineClient {
   normalizePreview = (text: string, lang: VoiceLang, dict: DictEntry[]) => normalizePreview(text, lang, dict);
 
   startTts = async (req: TtsRequest) => (await this.req<{ jobId: string }>('POST', '/tts', {
-    profileId: req.profileId, variantId: req.variantId ?? null, parts: req.parts ?? [], text: req.text, mode: req.mode, speed: req.speed, seed: req.seed, pauseMs: req.pauseMs,
+    profileId: req.profileId, variantId: req.variantId ?? null, parts: req.parts ?? [], text: req.text, mode: req.mode, modelId: req.modelId && req.modelId !== 'auto' ? req.modelId : null, speed: req.speed, seed: req.seed, pauseMs: req.pauseMs,
     userDict: req.dict.map((d) => [d.from, d.to]),
   })).jobId;
 
@@ -225,6 +225,7 @@ export class HttpEngine implements EngineClient {
   // ---------- STS ----------
   startSts = async (req: StsRequest) => (await this.req<{ jobId: string }>('POST', '/sts/offline', this.form({
     profileId: req.profileId, pitch: req.pitch, indexRate: req.indexRate, protect: req.protect, separate: req.separate,
+    engine: req.engine ?? 'rvc', steps: req.steps ?? 25,
   }, [['file', req.file]]))).jobId;
 
   async exportSts(jobId: string) {

@@ -66,11 +66,13 @@ export function TtsPage() {
   const norm = useMemo(() => engine().normalizePreview(s.text, profile?.language ?? 'vi', dict), [s.text, profile?.language, dict]);
 
   // Model TTS khai báo ngôn ngữ đọc được (models.manifest.json) → cảnh báo trước khi đọc ngôn ngữ ngoài danh sách.
-  const ttsModels = (models ?? []).filter((m) => m.group === 'tts' && m.languages);
+  const ttsModels = (models ?? []).filter((m) => m.task === 'tts' && m.languages);
   const installedTts = ttsModels.filter((m) => m.installed);
   const textLang = looksVietnamese(s.text) ? 'vi' : profile?.language === 'vi' ? 'vi' : 'en';
   const langUnsupported = installedTts.length > 0 && !installedTts.some((m) => m.languages!.includes(textLang));
   const langModel = ttsModels.find((m) => !m.installed && m.languages!.includes(textLang));
+  // Model chọn tay không đọc được ngôn ngữ của văn bản → quay về Tự động (engine sẽ từ chối)
+  const pickModel = installedTts.some((m) => m.id === s.modelId && m.languages!.includes(textLang)) ? s.modelId : 'auto';
   const langMismatch = !!profile && (profile.language === 'vi' || profile.language === 'en') && profile.language !== textLang;
 
   const running = job?.status === 'running' || job?.status === 'queued';
@@ -87,7 +89,7 @@ export function TtsPage() {
       player.stop();
       const variantId = variant?.id ?? null;
       const parts = segments.length ? buildParts(s.text, segments, profile.id, variantId) : undefined;
-      const jobId = await engine().startTts({ profileId: profile.id, variantId, parts, text: s.text, mode, speed: s.speed, seed: s.seed, pauseMs, dict });
+      const jobId = await engine().startTts({ profileId: profile.id, variantId, parts, text: s.text, mode, modelId: pickModel, speed: s.speed, seed: s.seed, pauseMs, dict });
       s.set({ jobId });
       setNotice('');
     } catch (err) {
@@ -246,6 +248,19 @@ export function TtsPage() {
                 { id: 'chain', label: t('tts.chain'), disabled: !chainAvail },
               ]} />
               <span className="text-[12px] text-mute">{mode === 'chain' ? t('tts.hint.chain') : chainAvail ? t('tts.hint.direct') : t('tts.hint.noRvc')}</span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>{t('tts.model')}</Label>
+              <select value={pickModel} onChange={(e) => s.set({ modelId: e.target.value })} aria-label={t('tts.model')}
+                className="bg-bg text-fg border border-line3 py-2 px-2 text-[13px] min-h-[40px]">
+                <option value="auto">{t('tts.modelAuto')}</option>
+                {installedTts.map((m) => (
+                  <option key={m.id} value={m.id} disabled={!m.languages!.includes(textLang)}>
+                    {m.name}{m.commercial === false ? ` · ${t('tts.nonCommercial')}` : ''}
+                  </option>
+                ))}
+              </select>
+              <span className="text-[12px] text-mute">{t('tts.modelHint')}</span>
             </div>
             <Range label={t('tts.speed')} valueText={`${s.speed.toFixed(2)}x`} min={0.7} max={1.3} step={0.05} value={s.speed} onChange={(v) => s.set({ speed: v })} />
             <button type="button" onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}

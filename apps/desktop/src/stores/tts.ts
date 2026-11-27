@@ -10,6 +10,8 @@ interface TtsState {
   /** Đoạn gán giọng riêng (bôi đen → chuột phải). */
   segments: Segment[];
   mode: 'direct' | 'chain';
+  /** Model TTS: 'auto' = theo Cài đặt, hoặc id model. */
+  modelId: string;
   speed: number;
   seed: number;
   jobId: string | null;
@@ -22,6 +24,7 @@ export const useTts = create<TtsState>((set) => ({
   variantId: null,
   segments: [],
   mode: 'direct',
+  modelId: 'auto',
   speed: 1,
   seed: 1234,
   jobId: null,

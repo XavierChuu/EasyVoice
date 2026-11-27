@@ -958,6 +958,7 @@
           "sts"
         ],
         "summary": "Start Offline",
+        "description": "engine=\"rvc\": model RVC đã train của giọng. engine=\"seedvc\": Seed-VC đổi theo giọng mẫu (không cần train,\ndùng được cho giọng nhanh); pitch / index / protect không áp dụng.",
         "operationId": "start_offline_sts_offline_post",
         "requestBody": {
           "content": {
@@ -2292,6 +2293,20 @@
             "title": "Separate",
             "default": false
           },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "rvc",
+              "seedvc"
+            ],
+            "title": "Engine",
+            "default": "rvc"
+          },
+          "steps": {
+            "type": "integer",
+            "title": "Steps",
+            "default": 25
+          },
           "file": {
             "type": "string",
             "contentMediaType": "application/octet-stream",
@@ -3135,6 +3150,29 @@
           "restartRequired": {
             "type": "boolean",
             "title": "Restartrequired"
+          },
+          "preferred": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Preferred",
+            "default": {}
+          },
+          "active": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Active",
+            "default": {}
           }
         },
         "type": "object",
@@ -3144,7 +3182,9 @@
           "voicesDir",
           "activeModelsDir",
           "activeVoicesDir",
-          "restartRequired"
+          "restartRequired",
+          "preferred",
+          "active"
         ],
         "title": "EngineSettings"
       },
@@ -3230,6 +3270,7 @@
           "filter": {
             "type": "string",
             "enum": [
+              "ai_denoise",
               "denoise",
               "highpass",
               "eq_voice",
@@ -3740,6 +3781,11 @@
             "type": "boolean",
             "title": "Required"
           },
+          "recommended": {
+            "type": "boolean",
+            "title": "Recommended",
+            "default": false
+          },
           "languages": {
             "anyOf": [
               {
@@ -3753,6 +3799,17 @@
               }
             ],
             "title": "Languages"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task"
           }
         },
         "type": "object",
@@ -3766,7 +3823,9 @@
           "commercial",
           "installed",
           "required",
-          "languages"
+          "recommended",
+          "languages",
+          "task"
         ],
         "title": "ModelInfo"
       },
@@ -4610,6 +4669,20 @@
               }
             ],
             "title": "Voicesdir"
+          },
+          "preferred": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred"
           }
         },
         "type": "object",
@@ -4911,6 +4984,17 @@
             ],
             "title": "Mode",
             "default": "direct"
+          },
+          "modelId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelid"
           },
           "speed": {
             "type": "number",

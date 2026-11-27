@@ -258,3 +258,64 @@ def diarize(items: list[tuple[str, np.ndarray]], embedder: Embedder, num_speaker
             order.setdefault(lb, len(order))
     out = {key: [(s, e, order[lb]) for s, e, lb in v] for key, v in out.items()}
     return out, len(order)
+
+
+class PyannoteDiarizer:
+    """pyannote speaker-diarization-community-1 (CC-BY-4.0) nạp từ thư mục model local: phát hiện tiếng nói chồng nhau,
+    đếm người nói tốt hơn gom cụm của engine. Các đoạn được nối thành một luồng (cách nhau 1 s lặng) để cùng một
+    người có cùng nhãn ở mọi đoạn, như diarize() ở trên. Audio đưa vào dạng tensor (không cần torchcodec / FFmpeg)."""
+
+    name = "pyannote"
+    GAP_SEC = 1.0
+
+    def __init__(self, model_dir: Path, device: str) -> None:
+        import warnings
+
+        import torch
+
+        with warnings.catch_warnings():  # torchcodec không nạp được FFmpeg trên một số máy — không dùng tới
+            warnings.simplefilter("ignore")
+            from pyannote.audio import Pipeline
+
+        pipeline = Pipeline.from_pretrained(str(model_dir))
+        if pipeline is None:
+            raise RuntimeError(f"không nạp được pipeline pyannote từ {model_dir}")
+        self.pipeline = pipeline.to(torch.device(device))
+
+    def diarize(self, items: list[tuple[str, np.ndarray]], num_speakers: int | None = None, on_progress=None
+                ) -> tuple[dict[str, list[tuple[float, float, int]]], int]:
+        import torch
+
+        gap = np.zeros(int(self.GAP_SEC * SR), np.float32)
+        spans, parts, t = [], [], 0.0
+        for key, audio in items:
+            spans.append((key, t, t + len(audio) / SR))
+            parts += [np.asarray(audio, np.float32), gap]
+            t += len(audio) / SR + self.GAP_SEC
+        x = np.concatenate(parts) if parts else np.zeros(SR, np.float32)
+
+        def hook(step, artifact, file=None, total=None, completed=None):
+            if on_progress and total:
+                weight = {"segmentation": (0.0, 0.3), "embeddings": (0.3, 0.6)}.get(step, (0.9, 0.05))
+                on_progress(min(0.95, weight[0] + weight[1] * (completed or 0) / total))
+
+        kwargs = {"num_speakers": num_speakers} if num_speakers else {}
+        result = self.pipeline({"waveform": torch.from_numpy(x)[None], "sample_rate": SR}, hook=hook, **kwargs)
+        # pyannote 4: DiarizeOutput; bản "exclusive" chỉ giữ một người nói tại mỗi thời điểm (hợp với lượt nói của app)
+        ann = getattr(result, "exclusive_speaker_diarization", None) or getattr(result, "speaker_diarization", result)
+        order: dict[str, int] = {}
+        out: dict[str, list[tuple[float, float, int]]] = {key: [] for key, _ in items}
+        for seg, _, spk in sorted(ann.itertracks(yield_label=True), key=lambda r: r[0].start):
+            for key, a, b in spans:
+                s, e = max(seg.start, a), min(seg.end, b)
+                if e - s < 0.2:
+                    continue
+                lb = order.setdefault(spk, len(order))
+                turns = out[key]
+                if turns and turns[-1][2] == lb and s - (turns[-1][1] + a) < 0.3:  # nối lượt cùng người sát nhau
+                    turns[-1] = (turns[-1][0], round(e - a, 2), lb)
+                else:
+                    turns.append((round(s - a, 2), round(e - a, 2), lb))
+        if on_progress:
+            on_progress(1.0)
+        return out, len(order)

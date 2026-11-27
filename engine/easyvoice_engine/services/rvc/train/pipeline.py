@@ -75,7 +75,7 @@ def progress_of(spec: TrainSpec) -> float:
     return RANGES["extract"][0] if "preprocess" in spec.done else 0.0
 
 
-def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key: str, contentvec_key: str,
+def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key, contentvec_key: str,
                  rmvpe_key: str) -> None:
     from .. import THIRD_PARTY  # noqa: F401
 
@@ -99,6 +99,9 @@ def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key: s
             (data / d).mkdir(parents=True, exist_ok=True)
         sr = CONFIG_40K.sample_rate
         separator = state.models.get(sep_key) if spec.separate else None
+        from ...registry import denoise_key
+
+        dn_key = denoise_key(state)  # khử nhiễu AI nếu đã cài model, không thì khử nhiễu phổ (noisereduce)
         all_chunks: list[np.ndarray] = []
         n_seg, clean = 0, 0.0
         for k, name in enumerate(spec.sources):
@@ -107,7 +110,10 @@ def run_training(ctx: JobContext, state: "EngineState", sep_key: str, asr_key: s
             if separator is not None:
                 audio, _acc = separator.separate(audio, sr)
                 ctx.log("  đã tách nhạc nền")
-            audio, denoised = light_denoise(audio, sr)
+            if dn_key:
+                audio, denoised = state.models.get(dn_key).isolate(audio, sr, 0.9), True
+            else:
+                audio, denoised = light_denoise(audio, sr)
             audio = slicing.high_pass(audio, sr)
             chunks = slicing.speech_chunks(audio, sr)
             all_chunks += chunks
@@ -227,7 +233,8 @@ def _make_tts_ref(ctx: JobContext, state: "EngineState", voice_id: str, chunks: 
     audio_io.save(path, clean, REF_SR)
     try:
         profile = state.voices.get(voice_id)
-        text = state.models.get(asr_key).transcribe(path, profile.language)
+        key = asr_key(profile.language) if callable(asr_key) else asr_key  # khóa Whisper theo ngôn ngữ của giọng
+        text = state.models.get(key).transcribe(path, profile.language)
     except EngineError as exc:
         path.unlink(missing_ok=True)
         ctx.log(f"Chưa có transcript tự động ({exc.code}) — giọng chỉ dùng cho Đổi giọng; tải Whisper để dùng cho TTS")

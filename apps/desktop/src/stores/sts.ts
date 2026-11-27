@@ -18,6 +18,9 @@ interface StsState {
   file: FileRef | null;
   fileDurationSec: number;
   separate: boolean;
+  /** Đổi giọng file: RVC (giọng đã train) hoặc Seed-VC (mọi giọng có giọng mẫu, không cần train). */
+  engine: 'rvc' | 'seedvc';
+  steps: number;
   indexRate: number;
   protect: number;
   jobId: string | null;
@@ -41,6 +44,8 @@ export const useSts = create<StsState>((set) => ({
   file: null,
   fileDurationSec: 0,
   separate: true,
+  engine: 'rvc',
+  steps: 25,
   indexRate: 0.5,
   protect: 0.33,
   jobId: null,

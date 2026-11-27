@@ -25,7 +25,11 @@ def _expose_torch_cuda_dlls() -> None:
 
 
 class Whisper:
-    def __init__(self, model_dir: Path, device: str) -> None:
+    """faster-whisper (CTranslate2): Whisper small / large-v3-turbo / PhoWhisper. force_language: model chỉ đọc một
+    ngôn ngữ (PhoWhisper = "vi") → luôn giải mã bằng ngôn ngữ đó, không để model tự đoán."""
+
+    def __init__(self, model_dir: Path, device: str, force_language: str | None = None) -> None:
+        self.force_language = force_language
         try:
             from faster_whisper import WhisperModel
         except ImportError as exc:
@@ -35,13 +39,16 @@ class Whisper:
             _expose_torch_cuda_dlls()
         self.model = WhisperModel(str(model_dir), device="cuda" if cuda else "cpu", compute_type="float16" if cuda else "int8")
 
+    def _lang(self, language: str | None) -> str | None:
+        return self.force_language or (language if language in ("vi", "en") else None)
+
     def transcribe(self, path: Path, language: str | None) -> str:
-        segments, _ = self.model.transcribe(str(path), language=language if language in ("vi", "en") else None,
+        segments, _ = self.model.transcribe(str(path), language=self._lang(language),
                                             beam_size=5, vad_filter=True)
         return " ".join(s.text.strip() for s in segments).strip()
 
     def words(self, path: Path, language: str | None) -> list[tuple[float, float, str]]:
         """Từng từ kèm thời điểm bắt đầu / kết thúc (giây) — dùng để cắt ref dài khớp với transcript."""
-        segments, _ = self.model.transcribe(str(path), language=language if language in ("vi", "en") else None,
+        segments, _ = self.model.transcribe(str(path), language=self._lang(language),
                                             beam_size=5, vad_filter=True, word_timestamps=True)
         return [(w.start, w.end, w.word) for s in segments for w in (s.words or [])]

@@ -45,10 +45,43 @@ class ManifestModel(BaseModel):
     license: str
     commercial: bool | None = None
     required: bool = False
+    # Không bắt buộc nhưng màn hình chạy lần đầu chọn sẵn (model tốt nhất của mỗi việc); còn lại người dùng tự chọn
+    recommended: bool = False
     arch: str | None = None
     languages: list[str] | None = None  # model TTS: ngôn ngữ đọc được (app cảnh báo khi văn bản ngoài danh sách)
     lowercase: bool = False  # model TTS train trên văn bản chữ thường
+    # Nhóm việc (tts | asr | sep | spk | denoise | vc) + độ ưu tiên (lớn hơn = tốt hơn; dict theo ngôn ngữ, "*" = còn lại).
+    # Nhiều model cùng nhóm việc: app tự dùng model tốt nhất đã cài (best_model), Settings có thể chọn cố định một model.
+    task: str | None = None
+    priority: int | dict[str, int] = 0
+    capabilities: list[str] = []  # "edit": sửa lời trong Edit Audio (speech editing của F5-TTS)
     files: list[ManifestFile]
+
+    def priority_for(self, lang: str | None) -> int:
+        p = self.priority
+        if isinstance(p, dict):
+            if lang and lang in p:
+                return p[lang]
+            return p.get("*", 0)
+        return p
+
+    def reads(self, lang: str | None) -> bool:
+        """Model dùng được cho ngôn ngữ này. lang=None (tự nhận diện) → chỉ model không giới hạn ngôn ngữ."""
+        if not self.languages:
+            return True
+        return lang is not None and lang in self.languages
+
+
+def best_model(models: dict[str, ManifestModel], installed, task: str, lang: str | None = None,
+               need: str | None = None, preferred: str | None = None) -> str | None:
+    """Model tốt nhất ĐÃ CÀI cho một nhóm việc: model chọn trong Settings nếu nó dùng được, không thì theo priority.
+    None = chưa cài model nào của nhóm việc này."""
+    ok = [m for m in models.values() if m.task == task and m.reads(lang) and (need is None or need in m.capabilities)
+          and installed(m.id)]
+    if preferred and preferred != "auto" and any(m.id == preferred for m in ok):
+        return preferred
+    ok.sort(key=lambda m: m.priority_for(lang), reverse=True)
+    return ok[0].id if ok else None
 
 
 class ModelInfo(ApiModel):
@@ -61,7 +94,9 @@ class ModelInfo(ApiModel):
     commercial: bool | None
     installed: bool
     required: bool
+    recommended: bool = False
     languages: list[str] | None = None
+    task: str | None = None
 
 
 def manifest_path() -> Path:
@@ -97,9 +132,12 @@ class ModelCatalog:
             raise EngineError("MODEL_MISSING", f"{m.name}: thiếu {', '.join(missing)}")
         return m
 
+    def best(self, task: str, lang: str | None = None, need: str | None = None, preferred: str | None = None) -> str | None:
+        return best_model(self.models, self.installed, task, lang, need, preferred)
+
     def info(self) -> list[ModelInfo]:
         return [ModelInfo(id=m.id, name=m.name, role=m.role, group=m.group, license=m.license, commercial=m.commercial,
-                          required=m.required, installed=self.installed(m.id), languages=m.languages,
+                          required=m.required, recommended=m.recommended, installed=self.installed(m.id), languages=m.languages, task=m.task,
                           size_mb=sum(f.size_mb or 0 for f in m.files)) for m in self.models.values()]
 
 

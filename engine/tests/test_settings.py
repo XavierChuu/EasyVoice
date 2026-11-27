@@ -21,3 +21,16 @@ def test_settings_device_and_folders(client, state, tmp_path):
     st2.queue.shutdown()
     s = client.put("/system/settings", json={"modelsDir": ""}).json()
     assert s["modelsDir"] == "" and not s["restartRequired"]
+
+
+def test_settings_preferred_models(client, state):
+    s = client.get("/system/settings").json()
+    assert s["preferred"] == {} and s["active"]["asr"] is None  # thư mục model trống: chưa cài model nào
+    s = client.put("/system/settings", json={"preferred": {"asr": "whisper-small", "tts": "auto"}}).json()
+    assert s["preferred"] == {"asr": "whisper-small"} and state.settings.preferred == {"asr": "whisper-small"}
+    assert client.put("/system/settings", json={"preferred": {"asr": "demucs-htdemucs"}}).json()["code"] == "BAD_REQUEST"
+    assert client.put("/system/settings", json={"preferred": {"bogus": "x"}}).json()["code"] == "BAD_REQUEST"
+    st2 = EngineState.create(TOKEN, state.paths.root)  # lưu vào settings.json
+    assert st2.settings.preferred == {"asr": "whisper-small"}
+    st2.queue.shutdown()
+    assert client.put("/system/settings", json={"preferred": {}}).json()["preferred"] == {}

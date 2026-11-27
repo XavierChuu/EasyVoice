@@ -26,6 +26,24 @@ def resample(audio: np.ndarray, orig_sr: int, target_sr: int) -> np.ndarray:
     return soxr.resample(audio, orig_sr, target_sr, quality="HQ").astype(np.float32)
 
 
+def time_stretch(audio: np.ndarray, sr: int, speed: float) -> np.ndarray:
+    """Đổi tốc độ nói, giữ cao độ (speed > 1 = nhanh hơn). Cho model TTS không có tham số tốc độ.
+    FFmpeg atempo (WSOLA, ít méo với giọng nói) nếu có, không thì phase vocoder của librosa."""
+    speed = float(np.clip(speed, 0.5, 2.0))
+    if abs(speed - 1.0) < 0.01 or audio.size == 0:
+        return audio.astype(np.float32, copy=False)
+    exe = ffmpeg_bin()
+    if exe:
+        proc = subprocess.run(
+            [exe, "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={speed:.4f}",
+             "-f", "f32le", "-"], input=np.ascontiguousarray(audio, np.float32).tobytes(), capture_output=True, check=False)
+        if proc.returncode == 0 and proc.stdout:
+            return np.frombuffer(proc.stdout, dtype=np.float32).copy()
+    import librosa
+
+    return librosa.effects.time_stretch(audio.astype(np.float32), rate=speed).astype(np.float32)
+
+
 def to_mono(audio: np.ndarray) -> np.ndarray:
     return audio.mean(axis=1).astype(np.float32) if audio.ndim > 1 else audio.astype(np.float32)
 

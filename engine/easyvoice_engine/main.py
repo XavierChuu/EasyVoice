@@ -15,7 +15,13 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+# Model chỉ đọc từ thư mục local (models.manifest.json, downloader riêng qua urllib). Chặn mọi thư viện tự gọi
+# Hugging Face Hub (tokenizer dự phòng của faster-whisper, đếm lượt tải của vieneu, transformers…) — app chạy offline.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+
+from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 

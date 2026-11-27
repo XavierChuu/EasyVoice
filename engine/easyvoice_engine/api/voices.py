@@ -14,7 +14,7 @@ from ..core.state import EngineState, ImportStaging
 from ..schemas import (ExportRequest, ExportResult, ImportCheck, ImportInspection, ImportRequest, Profile, RefAnalysis,
                        Transcript, VoiceUpdate)
 from ..services.evoice import export_voice as export_voice_file, import_evoice, inspect_evoice
-from ..services.registry import ASR_KEY
+from ..services.registry import asr_key
 from ..services.rvc.import_pth import convert_pth
 from ..services.voices import analyze_reference, clean_tags
 from .deps import get_state, save_upload
@@ -40,7 +40,7 @@ def analyze(file: UploadFile = File(...), state: EngineState = Depends(get_state
 def transcribe(file: UploadFile = File(...), language: str = Form("vi"), state: EngineState = Depends(get_state)) -> Transcript:
     path = save_upload(state, file)
     try:
-        return Transcript(text=state.models.get(ASR_KEY).transcribe(path, language))
+        return Transcript(text=state.models.get(asr_key(state, language)).transcribe(path, language))
     finally:
         path.unlink(missing_ok=True)
 

@@ -18,6 +18,18 @@ its own license; nothing here changes those terms.
 - rvc-python
   Copyright (c) 2023 Danil Boldyrev - MIT License
   Full text: engine/third_party/rvc/LICENSE.rvc-python
+- Mel-Band RoFormer (from ZFTurbo/Music-Source-Separation-Training, based on
+  lucidrains/BS-RoFormer) - Copyright (c) 2024 Roman Solovyev - MIT License
+  Full text: engine/third_party/roformer/LICENSE.msst
+- VoxCPM2 inference code (OpenBMB/VoxCPM) - Apache License 2.0
+  Full text: engine/third_party/voxcpm/LICENSE
+- VieNeu-TTS SDK 3.8.5 (pnnbao97/VieNeu-TTS) - Apache License 2.0
+  Full text: engine/third_party/vieneu/LICENSE
+- Seed-VC v1 inference code (Plachtaa/seed-vc) - GNU GPL v3
+  Full text: engine/third_party/seed_vc/LICENSE
+  Includes BigVGAN (NVIDIA, MIT; based on HiFi-GAN, MIT) and CAM++
+  (3D-Speaker / FunASR, Apache License 2.0).
+Each folder's README.md records the upstream commit and every change made.
 
 --------------------------------------------------------------------------------
 2. FFmpeg (bundled binary, LGPL)
@@ -47,7 +59,9 @@ the "ffmpeg" folder next to the app, and falls back to ffmpeg in your PATH.
 Electron (MIT), React (MIT), Vite (MIT), Tailwind CSS (MIT), i18next (MIT),
 Zustand (MIT), electron-updater / electron-builder (MIT), uiohook-napi (MIT),
 FastAPI (MIT), PyTorch / torchaudio (BSD-3-Clause), F5-TTS code (MIT),
-Vocos (MIT), faster-whisper (MIT), Demucs (MIT).
+Vocos (MIT), faster-whisper (MIT), Demucs (MIT), pyannote.audio (MIT),
+inworld-voice-isolation (Apache-2.0), sea-g2p (Apache-2.0), kaldi-native-fbank
+(Apache-2.0), ONNX Runtime (MIT), rotary-embedding-torch (MIT), einops (MIT).
 The complete, authoritative dependency lists are in apps/desktop/package.json
 and engine/requirements/ and engine/pyproject.toml; each package ships its own
 license.
@@ -75,6 +89,14 @@ non-commercial purposes, and so may the audio generated with them.
 | RVC v2 pretrained 40k (f0G/f0D) | Voice training | MIT | yes | https://huggingface.co/lj1995/VoiceConversionWebUI |
 | Demucs htdemucs | Music separation | MIT | yes | https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th |
 | WavLM Base+ SV (nhận diện người nói) | Speaker diarization | MIT | yes | https://huggingface.co/microsoft/wavlm-base-plus-sv |
+| VieNeu-TTS v3 Turbo (VI/EN) + MOSS-Audio-Tokenizer-Nano | Text to Speech | Apache-2.0 | yes | https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo, https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano |
+| VoxCPM2 (30 languages) | Text to Speech | Apache-2.0 | yes | https://huggingface.co/openbmb/VoxCPM2 |
+| Whisper large-v3-turbo (faster-whisper) | Transcript | MIT | yes | https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo |
+| PhoWhisper large (VI, CTranslate2) | Transcript | BSD-3-Clause | yes | https://huggingface.co/vinai/PhoWhisper-large (conversion: https://huggingface.co/kiendt/PhoWhisper-large-ct2) |
+| Seed-VC v1 + Whisper small encoder + CAM++ + BigVGAN v2 22 kHz | Voice Changer · zero-shot | GPL-3.0 (Seed-VC), MIT, Apache-2.0, MIT | yes | https://huggingface.co/Plachta/Seed-VC, https://huggingface.co/openai/whisper-small, https://huggingface.co/funasr/campplus, https://huggingface.co/nvidia/bigvgan_v2_22khz_80band_256x |
+| Mel-Band RoFormer vocals (Kimberley Jensen) | Music separation | MIT | yes | https://huggingface.co/KimberleyJSN/melbandroformer |
+| pyannote speaker-diarization-community-1 | Speaker diarization | CC-BY-4.0 (attribution: pyannote.audio, Hervé Bredin and contributors) | yes | https://huggingface.co/pyannote/speaker-diarization-community-1 (mirror used: https://huggingface.co/pyannote-community/speaker-diarization-community-1) |
+| Inworld Voice Isolator v1 | Noise removal | Apache-2.0 | yes | https://huggingface.co/inworld/voice-isolator |
 
 Please also respect the rights of the people whose voices you process. Only clone
 your own voice or a voice you have permission to use.

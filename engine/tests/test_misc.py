@@ -188,8 +188,8 @@ def test_runtime_requirements_match_pyproject():
     lines = [x.strip() for x in (root / "requirements" / "runtime.txt").read_text(encoding="utf-8").splitlines()]
     have = {x for x in lines if x and not x.startswith("#")}
     assert set(want) <= have, set(want) - have
-    torch_pins = {x for x in (root / "requirements" / "base.txt").read_text().splitlines() if x.startswith("torch")}
-    assert torch_pins <= have and torch_pins <= set((root / "requirements" / "cpu.txt").read_text().splitlines())
+    torch_pins = {x for x in (root / "requirements" / "base.txt").read_text(encoding="utf-8").splitlines() if x.startswith("torch")}
+    assert torch_pins <= have and torch_pins <= set((root / "requirements" / "cpu.txt").read_text(encoding="utf-8").splitlines())
     assert not any(re.match(r"-e\b", x) for x in have)
 
 

@@ -442,7 +442,11 @@
     },
     "defaultVoice": "Giọng mặc định",
     "voiceSearch": "Tìm giọng…",
-    "defaultVoiceHint": "Đọc toàn bộ văn bản, trừ các đoạn đã bôi đen và gán giọng riêng."
+    "defaultVoiceHint": "Đọc toàn bộ văn bản, trừ các đoạn đã bôi đen và gán giọng riêng.",
+    "model": "Model đọc",
+    "modelAuto": "Tự động (theo Cài đặt)",
+    "nonCommercial": "phi thương mại",
+    "modelHint": "VieNeu: nhanh, tiếng Việt · VoxCPM2: 30 ngôn ngữ, giống giọng hơn nhưng chậm · F5-TTS: model cũ (phi thương mại). Model không đọc được ngôn ngữ của văn bản bị mờ."
   },
   "dict": {
     "title": "TỪ_ĐIỂN_PHÁT_ÂM",
@@ -521,7 +525,13 @@
       "hint": "Gán giọng trước khi live. Khi live: giữ phím số lúc nói để đổi sang giọng đó, nhả ra là về giọng mặc định (giọng đích bên trái). Hàng số và numpad đều được.",
       "global": "Bắt phím toàn cục: dùng được cả khi đang ở Discord / OBS / game (phím số vẫn gõ vào ứng dụng đó như bình thường).",
       "window": "Chỉ bắt được phím khi cửa sổ Evoice đang được chọn."
-    }
+    },
+    "engine": "Công nghệ đổi giọng",
+    "engineRvc": "Giọng đã huấn luyện, giống nhất",
+    "engineSeed": "Mọi giọng có giọng mẫu, không cần huấn luyện",
+    "anyVoice": "Seed-VC dùng giọng mẫu: chọn được cả giọng nhanh chưa huấn luyện.",
+    "steps": "Số bước",
+    "stepsHint": "Nhiều bước hơn: giống giọng hơn nhưng chậm hơn (mặc định 25)."
   },
   "guide": {
     "title": "CÀI_THIẾT_BỊ_ÂM_THANH_ẢO",
@@ -572,7 +582,21 @@
     "restartBody": "Thư mục mới sẽ được dùng sau khi khởi động lại engine. Dữ liệu ở thư mục cũ không tự chuyển sang: hãy chép model / giọng sang thư mục mới nếu muốn dùng tiếp.",
     "inUse": "Đang dùng",
     "about": "THÔNG TIN",
-    "aboutHint": "Phát triển bởi"
+    "aboutHint": "Phát triển bởi",
+    "models": {
+      "title": "Model đang dùng",
+      "hint": "“Tự động” dùng model tốt nhất đã tải cho từng việc. Chọn một model để dùng cố định.",
+      "auto": "Tự động · {{name}}",
+      "none": "chưa tải",
+      "task": {
+        "tts": "Đọc văn bản",
+        "asr": "Chép lời",
+        "sep": "Tách nhạc nền",
+        "spk": "Nhận diện người nói",
+        "denoise": "Khử nhiễu AI",
+        "vc": "Đổi giọng không cần train"
+      }
+    }
   },
   "licenses": {
     "code": "GIẤY PHÉP",
@@ -609,7 +633,10 @@
     "waiting": "ĐANG CHỜ…",
     "failed": "Tải model bị lỗi",
     "cancelled": "Đã dừng tải",
-    "failedHint": "Model nào tải xong vẫn được giữ; phần đang tải dở sẽ tải tiếp khi bấm Thử lại. Chi tiết trong file log engine (%APPDATA%\\EasyVoice\\logs\\engine.log)."
+    "failedHint": "Model nào tải xong vẫn được giữ; phần đang tải dở sẽ tải tiếp khi bấm Thử lại. Chi tiết trong file log engine (%APPDATA%\\EasyVoice\\logs\\engine.log).",
+    "installed": "đã tải",
+    "required": "bắt buộc",
+    "recommended": "khuyên dùng"
   },
   "emotion": {
     "happy": "Vui vẻ",
@@ -678,7 +705,7 @@
     "irish": "Bắc Ireland"
   },
   "models": {
-    "separatorMissing": "Cần model tách nhạc (Demucs). Tải trong Cài đặt → Chạy lại thiết lập ban đầu."
+    "separatorMissing": "Cần model tách nhạc (Mel-RoFormer hoặc Demucs). Tải trong Cài đặt → Chạy lại thiết lập ban đầu."
   },
   "edit": {
     "code": "04 / EDIT AUDIO",
@@ -824,6 +851,10 @@
       "telephone": {
         "name": "Điện thoại",
         "desc": "Hiệu ứng giọng qua điện thoại"
+      },
+      "ai_denoise": {
+        "name": "Khử nhiễu AI",
+        "desc": "Tách giọng khỏi tiếng ồn, nhạc, tiếng vọng (Voice Isolator)"
       }
     },
     "retext": {

@@ -22,6 +22,15 @@
           "sha256": null,
           "size_mb": 1350
         }
+      ],
+      "task": "tts",
+      "priority": {
+        "en": 20,
+        "zh": 20,
+        "*": 5
+      },
+      "capabilities": [
+        "edit"
       ]
     },
     {
@@ -33,6 +42,7 @@
       "license": "CC-BY-NC-SA-4.0",
       "commercial": false,
       "required": false,
+      "recommended": true,
       "arch": "F5TTS_Base",
       "languages": [
         "vi"
@@ -50,6 +60,284 @@
           "url": "https://huggingface.co/hynt/F5-TTS-Vietnamese-ViVoice/resolve/main/model_last.pt",
           "sha256": "5ae8293dd09868d5758cd1edc6b74f53bd0200652d907bd43724a69c7b82ea1f",
           "size_mb": 5394
+        }
+      ],
+      "task": "tts",
+      "priority": {
+        "vi": 10
+      },
+      "capabilities": [
+        "edit"
+      ]
+    },
+    {
+      "_comment": "VieNeu-TTS v3 Turbo (pnnbao-ump): clone giọng 3–8 s, 48 kHz, tiếng Việt + Anh. GPU: PyTorch (update/), CPU: ONNX (onnx_update/). Codec MOSS-Audio-Tokenizer-Nano (moss/, GPU) + bản ONNX (moss-onnx/, CPU); bản PyTorch chạy mã trong repo (trust_remote_code) → URL chốt theo commit + sha256.",
+      "id": "vieneu-v3-turbo",
+      "name": "VieNeu-TTS v3 Turbo (VI/EN)",
+      "role": "Text to Speech",
+      "group": "tts",
+      "license": "Apache-2.0",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "arch": "VieNeuV3Turbo",
+      "task": "tts",
+      "priority": {
+        "vi": 30,
+        "en": 10
+      },
+      "languages": [
+        "vi",
+        "en"
+      ],
+      "files": [
+        {
+          "path": "vieneu-v3-turbo/config.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/speaker_encoder.onnx",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/speaker_encoder.onnx",
+          "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+          "size_mb": 28.3
+        },
+        {
+          "path": "vieneu-v3-turbo/denoiser.onnx",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/denoiser.onnx",
+          "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+          "size_mb": 42.66
+        },
+        {
+          "path": "vieneu-v3-turbo/update/config.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/update/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/update/model.safetensors",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/update/model.safetensors",
+          "sha256": "119003a9e121760d1c3b9b50bd675bfde8d5f3de2b12641cf97a17d3883a5da7",
+          "size_mb": 247.97
+        },
+        {
+          "path": "vieneu-v3-turbo/update/tokenizer.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/update/tokenizer.json",
+          "sha256": null,
+          "size_mb": 0.02
+        },
+        {
+          "path": "vieneu-v3-turbo/update/tokenizer_config.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/update/tokenizer_config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/update/special_tokens_map.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/update/special_tokens_map.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/config.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/tokenizer.json",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/tokenizer.json",
+          "sha256": null,
+          "size_mb": 0.02
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/vieneu_acoustic_cached.onnx",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/vieneu_acoustic_cached.onnx",
+          "sha256": "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+          "size_mb": 7.21
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/vieneu_backbone_shared.data",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/vieneu_backbone_shared.data",
+          "sha256": "c7c072193db33d0542457e2612c7272c44c4279d1cafaf0aa4c379964911db2f",
+          "size_mb": 415.32
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/vieneu_decode_step.onnx",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/vieneu_decode_step.onnx",
+          "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+          "size_mb": 0.31
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/vieneu_prefill.onnx",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/vieneu_prefill.onnx",
+          "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+          "size_mb": 0.32
+        },
+        {
+          "path": "vieneu-v3-turbo/onnx_update/vieneu_v3_heads.npz",
+          "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/61b85e3d937fbbacb387714180e8182823512523/onnx_update/vieneu_v3_heads.npz",
+          "sha256": "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e",
+          "size_mb": 52.22
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/config.json",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/__init__.py",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/__init__.py",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/configuration_moss_audio_tokenizer.py",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/configuration_moss_audio_tokenizer.py",
+          "sha256": null,
+          "size_mb": 0.02
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/modeling_moss_audio_tokenizer.py",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/modeling_moss_audio_tokenizer.py",
+          "sha256": null,
+          "size_mb": 0.14
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/model.safetensors.index.json",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model.safetensors.index.json",
+          "sha256": null,
+          "size_mb": 0.03
+        },
+        {
+          "path": "vieneu-v3-turbo/moss/model-00001-of-00001.safetensors",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model-00001-of-00001.safetensors",
+          "sha256": "34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67",
+          "size_mb": 87.92
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/codec_browser_onnx_meta.json",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/codec_browser_onnx_meta.json",
+          "sha256": null,
+          "size_mb": 0.02
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_full.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_full.onnx",
+          "sha256": "0fbbafe3fd4afa2a019af5c5ced204af6e2d1db044fa40f021525d2aee95b4ac",
+          "size_mb": 0.68
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_shared.data",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data",
+          "sha256": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+          "size_mb": 44.2
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_decode_step.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx",
+          "sha256": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+          "size_mb": 0.35
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_encode.onnx",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.onnx",
+          "sha256": "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+          "size_mb": 0.82
+        },
+        {
+          "path": "vieneu-v3-turbo/moss-onnx/moss_audio_tokenizer_encode.data",
+          "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.data",
+          "sha256": "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+          "size_mb": 44.51
+        }
+      ]
+    },
+    {
+      "_comment": "VoxCPM2 (OpenBMB): 2B tham số, 30 ngôn ngữ, 48 kHz. Mã suy luận vendored ở engine/third_party/voxcpm. audiovae.pth nạp weights_only rồi chuyển safetensors.",
+      "id": "voxcpm2",
+      "name": "VoxCPM2 (30 ngôn ngữ)",
+      "role": "Text to Speech",
+      "group": "tts",
+      "license": "Apache-2.0",
+      "commercial": true,
+      "required": false,
+      "arch": "VoxCPM2",
+      "task": "tts",
+      "priority": {
+        "vi": 20,
+        "*": 30
+      },
+      "languages": [
+        "ar",
+        "my",
+        "zh",
+        "da",
+        "nl",
+        "en",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hi",
+        "id",
+        "it",
+        "ja",
+        "km",
+        "ko",
+        "lo",
+        "ms",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "es",
+        "sw",
+        "sv",
+        "tl",
+        "th",
+        "tr",
+        "vi"
+      ],
+      "files": [
+        {
+          "path": "voxcpm2/config.json",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "voxcpm2/model.safetensors",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors",
+          "sha256": "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d",
+          "size_mb": 4580.08
+        },
+        {
+          "path": "voxcpm2/audiovae.pth",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth",
+          "sha256": "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1",
+          "size_mb": 376.95
+        },
+        {
+          "path": "voxcpm2/tokenizer.json",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/tokenizer.json",
+          "sha256": null,
+          "size_mb": 3.68
+        },
+        {
+          "path": "voxcpm2/tokenizer_config.json",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/tokenizer_config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "voxcpm2/special_tokens_map.json",
+          "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/special_tokens_map.json",
+          "sha256": null,
+          "size_mb": 0.01
         }
       ]
     },
@@ -109,6 +397,99 @@
           "sha256": null,
           "size_mb": 0.5
         }
+      ],
+      "task": "asr",
+      "priority": 10
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "name": "Whisper large-v3-turbo (faster-whisper)",
+      "role": "Transcript",
+      "group": "tts",
+      "license": "MIT",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "task": "asr",
+      "priority": 20,
+      "files": [
+        {
+          "path": "whisper-large-v3-turbo/model.bin",
+          "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin",
+          "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+          "size_mb": 1617.88
+        },
+        {
+          "path": "whisper-large-v3-turbo/config.json",
+          "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "whisper-large-v3-turbo/preprocessor_config.json",
+          "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/preprocessor_config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "whisper-large-v3-turbo/tokenizer.json",
+          "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json",
+          "sha256": null,
+          "size_mb": 2.71
+        },
+        {
+          "path": "whisper-large-v3-turbo/vocabulary.json",
+          "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/vocabulary.json",
+          "sha256": null,
+          "size_mb": 1.07
+        }
+      ]
+    },
+    {
+      "_comment": "PhoWhisper-large (VinAI, BSD-3) — Whisper fine-tune 844 h tiếng Việt; bản CTranslate2 chuyển đổi bởi kiendt. Chỉ đọc tiếng Việt. tokenizer.json lấy từ repo gốc vinai (bản CT2 thiếu file này → faster-whisper sẽ tự tải tokenizer từ mạng).",
+      "id": "phowhisper-large",
+      "name": "PhoWhisper large (VI, faster-whisper)",
+      "role": "Transcript",
+      "group": "tts",
+      "license": "BSD-3-Clause",
+      "commercial": true,
+      "required": false,
+      "task": "asr",
+      "priority": 30,
+      "languages": [
+        "vi"
+      ],
+      "files": [
+        {
+          "path": "phowhisper-large/model.bin",
+          "url": "https://huggingface.co/kiendt/PhoWhisper-large-ct2/resolve/abceb098c94235c16414dda9e1aada82ebcf6288/model.bin",
+          "sha256": "9e1ed3829506693cf7d9451f104336c63f854aa43b3de061c8ce96a9b677880b",
+          "size_mb": 3086.91
+        },
+        {
+          "path": "phowhisper-large/config.json",
+          "url": "https://huggingface.co/kiendt/PhoWhisper-large-ct2/resolve/abceb098c94235c16414dda9e1aada82ebcf6288/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "phowhisper-large/tokenizer_config.json",
+          "url": "https://huggingface.co/kiendt/PhoWhisper-large-ct2/resolve/abceb098c94235c16414dda9e1aada82ebcf6288/tokenizer_config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "phowhisper-large/vocabulary.json",
+          "url": "https://huggingface.co/kiendt/PhoWhisper-large-ct2/resolve/abceb098c94235c16414dda9e1aada82ebcf6288/vocabulary.json",
+          "sha256": null,
+          "size_mb": 1.07
+        },
+        {
+          "path": "phowhisper-large/tokenizer.json",
+          "url": "https://huggingface.co/vinai/PhoWhisper-large/resolve/b9136a44b5f2ca664bd0b8f74baecf1715f6eeeb/tokenizer.json",
+          "sha256": null,
+          "size_mb": 2.2
+        }
       ]
     },
     {
@@ -159,6 +540,7 @@
       "license": "MIT",
       "commercial": true,
       "required": false,
+      "recommended": true,
       "files": [
         {
           "path": "rvc-pretrained-v2-40k/f0G40k.pth",
@@ -171,6 +553,63 @@
           "url": "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/pretrained_v2/f0D40k.pth",
           "sha256": null,
           "size_mb": 143
+        }
+      ]
+    },
+    {
+      "_comment": "Seed-VC v1 whisper_small_wavenet (Plachta, GPL-3.0) + encoder Whisper small (MIT) + CAM++ (Apache-2.0) + BigVGAN v2 22 kHz (MIT). Mã vendored ở engine/third_party/seed_vc; mọi .pth/.pt/.bin nạp weights_only rồi chuyển safetensors.",
+      "id": "seed-vc",
+      "name": "Seed-VC (đổi giọng không cần train)",
+      "role": "Voice Changer · zero-shot",
+      "group": "sts",
+      "license": "GPL-3.0",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "task": "vc",
+      "priority": 10,
+      "files": [
+        {
+          "path": "seed-vc/dit.pth",
+          "url": "https://huggingface.co/Plachta/Seed-VC/resolve/257283f9f41585055e8f858fba4fd044e5caed6e/DiT_seed_v2_uvit_whisper_small_wavenet_bigvgan_pruned.pth",
+          "sha256": "8ec8841b20bb46df9f7e8e570a6946a4b87b940133c7f0e778487ff33841f720",
+          "size_mb": 440.31
+        },
+        {
+          "path": "seed-vc/whisper-small/config.json",
+          "url": "https://huggingface.co/openai/whisper-small/resolve/973afd24965f72e36ca33b3055d56a652f456b4d/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "seed-vc/whisper-small/preprocessor_config.json",
+          "url": "https://huggingface.co/openai/whisper-small/resolve/973afd24965f72e36ca33b3055d56a652f456b4d/preprocessor_config.json",
+          "sha256": null,
+          "size_mb": 0.18
+        },
+        {
+          "path": "seed-vc/whisper-small/model.safetensors",
+          "url": "https://huggingface.co/openai/whisper-small/resolve/973afd24965f72e36ca33b3055d56a652f456b4d/model.safetensors",
+          "sha256": "1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b",
+          "size_mb": 967.0
+        },
+        {
+          "path": "seed-vc/campplus.bin",
+          "url": "https://huggingface.co/funasr/campplus/resolve/e4b6ede7ce16997aff4ae69fbca1f0175e2afede/campplus_cn_common.bin",
+          "sha256": "3388cf5fd3493c9ac9c69851d8e7a8badcfb4f3dc631020c4961371646d5ada8",
+          "size_mb": 28.04
+        },
+        {
+          "path": "seed-vc/bigvgan/config.json",
+          "url": "https://huggingface.co/nvidia/bigvgan_v2_22khz_80band_256x/resolve/633ff708ed5b74903e86ff1298cf4a98e921c513/config.json",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "seed-vc/bigvgan/bigvgan_generator.pt",
+          "url": "https://huggingface.co/nvidia/bigvgan_v2_22khz_80band_256x/resolve/633ff708ed5b74903e86ff1298cf4a98e921c513/bigvgan_generator.pt",
+          "sha256": "e95ba25972d3de0628d99cd156e9315a9c018899bf739988959ebe3544080ced",
+          "size_mb": 449.23
         }
       ]
     },
@@ -188,6 +627,29 @@
           "url": "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th",
           "sha256": null,
           "size_mb": 80
+        }
+      ],
+      "task": "sep",
+      "priority": 10
+    },
+    {
+      "_comment": "Mel-Band RoFormer vocals (Kimberley Jensen, MIT). Kiến trúc vendored ở engine/third_party/roformer. .ckpt nạp weights_only rồi chuyển safetensors.",
+      "id": "melband-roformer-vocals",
+      "name": "Mel-Band RoFormer (vocals)",
+      "role": "Music separation",
+      "group": "common",
+      "license": "MIT",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "task": "sep",
+      "priority": 20,
+      "files": [
+        {
+          "path": "melband-roformer-vocals/MelBandRoformer.ckpt",
+          "url": "https://huggingface.co/KimberleyJSN/melbandroformer/resolve/ac9b0614ab3cd7f77219e18ba494dfd93956c348/MelBandRoformer.ckpt",
+          "sha256": "87201f4d31afb5bc79993230fc49446918425574db48c01c405e44f365c7559e",
+          "size_mb": 913.11
         }
       ]
     },
@@ -218,6 +680,73 @@
           "url": "https://huggingface.co/microsoft/wavlm-base-plus-sv/resolve/main/pytorch_model.bin",
           "sha256": null,
           "size_mb": 378
+        }
+      ],
+      "task": "spk",
+      "priority": 20
+    },
+    {
+      "_comment": "pyannote speaker-diarization-community-1 (CC-BY-4.0: phải ghi nguồn). Bản không khoá đăng nhập của tổ chức pyannote-community.",
+      "id": "pyannote-community-1",
+      "name": "pyannote community-1 (nhận diện người nói)",
+      "role": "Speaker diarization",
+      "group": "common",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "task": "spk",
+      "priority": 30,
+      "files": [
+        {
+          "path": "pyannote-community-1/config.yaml",
+          "url": "https://huggingface.co/pyannote-community/speaker-diarization-community-1/resolve/8a527374977391da736e0daaef26855d949d9685/config.yaml",
+          "sha256": null,
+          "size_mb": 0.01
+        },
+        {
+          "path": "pyannote-community-1/segmentation/pytorch_model.bin",
+          "url": "https://huggingface.co/pyannote-community/speaker-diarization-community-1/resolve/8a527374977391da736e0daaef26855d949d9685/segmentation/pytorch_model.bin",
+          "sha256": "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e",
+          "size_mb": 5.91
+        },
+        {
+          "path": "pyannote-community-1/embedding/pytorch_model.bin",
+          "url": "https://huggingface.co/pyannote-community/speaker-diarization-community-1/resolve/8a527374977391da736e0daaef26855d949d9685/embedding/pytorch_model.bin",
+          "sha256": "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929",
+          "size_mb": 26.65
+        },
+        {
+          "path": "pyannote-community-1/plda/plda.npz",
+          "url": "https://huggingface.co/pyannote-community/speaker-diarization-community-1/resolve/8a527374977391da736e0daaef26855d949d9685/plda/plda.npz",
+          "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+          "size_mb": 0.13
+        },
+        {
+          "path": "pyannote-community-1/plda/xvec_transform.npz",
+          "url": "https://huggingface.co/pyannote-community/speaker-diarization-community-1/resolve/8a527374977391da736e0daaef26855d949d9685/plda/xvec_transform.npz",
+          "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+          "size_mb": 0.13
+        }
+      ]
+    },
+    {
+      "id": "voice-isolator",
+      "name": "Inworld Voice Isolator (khử nhiễu)",
+      "role": "Noise removal",
+      "group": "common",
+      "license": "Apache-2.0",
+      "commercial": true,
+      "required": false,
+      "recommended": true,
+      "task": "denoise",
+      "priority": 10,
+      "files": [
+        {
+          "path": "voice-isolator/denoiser.safetensors",
+          "url": "https://huggingface.co/inworld/voice-isolator/resolve/9b0285b3fe8403aa8e2f1dbb2165a80a4294c970/denoiser.safetensors",
+          "sha256": "647335a6aeb4dc706b895532c209d51e0e84a4849d17b339f00d4392a050ae53",
+          "size_mb": 256.26
         }
       ]
     }

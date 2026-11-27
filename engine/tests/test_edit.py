@@ -380,3 +380,87 @@ def test_nle_package_for_premiere_and_after_effects(edit_client, tmp_path):
     assert Path(again["dir"]).name == "Phong_van_so_1_Evoice (2)"
     r = c.post(f"/edit/projects/{pid}/ops", json={"op": "nle", "timeline": tl, "outDir": str(tmp_path / "nope")})
     assert r.status_code == 400
+
+
+def test_roformer_separator_random_weights():
+    """Mel-Band RoFormer (vendored) chạy được đủ đường chunk + ghép với trọng số ngẫu nhiên, cấu hình nhỏ."""
+    from easyvoice_engine.services.preprocess.roformer import RoformerSeparator
+
+    sep = RoformerSeparator(None, "cpu", config=dict(dim=32, depth=1, num_bands=8, dim_head=16, heads=2, chunk=44100))
+    sr = 16000
+    x = (0.1 * np.sin(2 * np.pi * 220 * np.arange(int(2.5 * sr)) / sr)).astype(np.float32)
+    voc, acc = sep.separate(x, sr)
+    assert voc.shape == acc.shape == x.shape and np.isfinite(voc).all()
+    assert np.allclose(voc + acc, x, atol=1e-3)  # nhạc nền = mix − giọng
+
+
+def test_safetensors_conversion_rejects_pickled_code(tmp_path):
+    import pickle
+
+    import torch
+
+    from easyvoice_engine.core.errors import EngineError
+    from easyvoice_engine.services.weights import load_state
+
+    good = tmp_path / "w.pth"
+    torch.save({"state_dict": {"a": torch.ones(2), "b": {"c": torch.zeros(1)}}, "step": 3}, good)
+    st = load_state(good, lambda o: o["state_dict"])
+    assert set(st) == {"a", "b.c"} and (good.parent / "w.pth.safetensors").exists()
+
+    class Evil:
+        def __reduce__(self):
+            return (print, ("pwned",))
+
+    bad = tmp_path / "bad.pth"
+    bad.write_bytes(pickle.dumps({"x": Evil()}))
+    with pytest.raises(EngineError):
+        load_state(bad)
+
+
+def test_diarize_uses_pyannote_then_falls_back(edit_client, state, tmp_path, monkeypatch):
+    """pyannote đã cài → dùng pipeline của nó; nạp lỗi (thiếu thư viện / nền tảng) → vector giọng + gom cụm như cũ."""
+    from easyvoice_engine.services import registry
+
+    c = edit_client
+    pid, a, _ = new_project_with_audio(c, tmp_path)
+
+    class FakeDiar:
+        name = "pyannote"
+
+        def diarize(self, items, num_speakers=None, on_progress=None):
+            return {k: [(0.0, 1.0, 0), (1.5, 3.0, 1)] for k, _ in items}, 2
+
+    monkeypatch.setattr(registry, "diarizer_key", lambda st: registry.DIAR_KEY)
+    state.models.register(registry.DIAR_KEY, lambda device: FakeDiar(), "asr")
+    res = run(c, pid, {"op": "diarize", "assetIds": [a["id"]]})["result"]
+    assert res["embedder"] == "pyannote" and res["speakers"] == 2
+
+    def broken(device):
+        raise ImportError("no pyannote")
+
+    state.models.register(registry.DIAR_KEY, broken, "asr")
+    res = run(c, pid, {"op": "diarize", "assetIds": [a["id"]]})["result"]
+    assert res["embedder"] == "log-mel"
+
+
+def test_ai_denoise_filter_runs_on_gpu_queue(edit_client, state, tmp_path, monkeypatch):
+    from easyvoice_engine.services import registry
+
+    c = edit_client
+    pid, a, _ = new_project_with_audio(c, tmp_path)
+    seg = {"assetId": a["id"], "offset": 1.0, "duration": 1.5}
+    r = c.post(f"/edit/projects/{pid}/ops", json={"op": "filter", "segments": [seg], "filter": "ai_denoise"}).json()
+    assert r["code"] == "MODEL_MISSING"  # chưa cài Voice Isolator
+
+    class FakeIso:
+        def isolate(self, audio, sr, strength=1.0):
+            return audio * 0.5 * strength
+
+    from easyvoice_engine.api import edit as edit_api
+
+    for mod in (registry, edit_api):
+        monkeypatch.setattr(mod, "denoise_key", lambda st: registry.DENOISE_KEY)
+    state.models.register(registry.DENOISE_KEY, lambda device: FakeIso(), "sep")
+    job = run(c, pid, {"op": "filter", "segments": [seg], "filter": "ai_denoise", "amount": 1.0})
+    assert job["kind"] == "edit"  # không chạy ở hàng CPU "mix"
+    assert len(job["result"]["assets"]) == 1

@@ -14,7 +14,7 @@ from ..core.errors import EngineError
 from ..core.job_queue import Job
 from ..core.state import EngineState
 from ..schemas import Profile
-from ..services.registry import ASR_KEY, CONTENTVEC_KEY, DEMUCS_ID, PRETRAINED_ID, RMVPE_KEY, SEP_KEY, ensure_train_nets
+from ..services.registry import CONTENTVEC_KEY, PRETRAINED_ID, RMVPE_KEY, asr_key, ensure_train_nets, sep_key, sep_model
 from ..services.rvc.train.config import PRESET_EPOCHS
 from ..services.rvc.train.pipeline import TrainSpec, progress_of, run_training, train_dir
 from ..services.voices import clean_tags
@@ -25,13 +25,13 @@ MEDIA_EXT = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".aac", ".mp4", ".mkv", ".
 
 
 def _runner(state: EngineState):
-    return lambda ctx: run_training(ctx, state, SEP_KEY, ASR_KEY, CONTENTVEC_KEY, RMVPE_KEY)
+    return lambda ctx: run_training(ctx, state, sep_key(state), lambda lang: asr_key(state, lang), CONTENTVEC_KEY, RMVPE_KEY)
 
 
 def check_training_ready(state: EngineState, separate: bool) -> None:
     if state.device() == "cpu" and os.environ.get("EASYVOICE_ALLOW_CPU_TRAIN") != "1":
         raise EngineError("GPU_REQUIRED")  # spec mục 1: train RVC không hỗ trợ CPU
-    for mid in ("contentvec", "rmvpe", PRETRAINED_ID, *([DEMUCS_ID] if separate else [])):
+    for mid in ("contentvec", "rmvpe", PRETRAINED_ID, *([sep_model(state)] if separate else [])):
         state.catalog.require(mid)
 
 

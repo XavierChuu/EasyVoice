@@ -22,7 +22,8 @@ from ..services import audio_io
 from ..services.edit import ops
 from ..services.edit.dsp import FILTERS
 from ..services.edit.store import EditAsset, EditClip, EditProject, EditProjectSummary, EditTimeline, EditTrack, EditWord
-from ..services.registry import DEMUCS_ID
+from ..services.edit.ops import AI_DENOISE
+from ..services.registry import ISOLATOR_ID, SEEDVC_ID, denoise_key, sep_model
 from .deps import get_state, save_upload
 
 router = APIRouter(tags=["edit"])
@@ -69,7 +70,7 @@ class SeparateOp(ApiModel):
 class FilterOp(ApiModel):
     op: Literal["filter"]
     segments: list[Segment]
-    filter: Literal["denoise", "highpass", "eq_voice", "eq_warm", "eq_bright", "telephone", "compress", "normalize", "loudness"]
+    filter: Literal["ai_denoise", "denoise", "highpass", "eq_voice", "eq_warm", "eq_bright", "telephone", "compress", "normalize", "loudness"]
     amount: float | None = None
 
 
@@ -258,15 +259,19 @@ def run_op(pid: str, req: EditOp, state: EngineState = Depends(get_state)) -> Jo
         store.asset(pid, aid)
     # Báo lỗi thiếu model / tham số ngay khi bấm, không phải giữa chừng job
     if isinstance(req, SeparateOp):
-        state.catalog.require(DEMUCS_ID)
+        state.catalog.require(sep_model(state))
     if isinstance(req, ConvertOp) and not state.voices.get(req.profile_id).rvc_model:
-        raise EngineError("NO_STS_VOICE")
+        if not state.catalog.installed(SEEDVC_ID):  # giọng chưa train: đổi bằng Seed-VC theo giọng mẫu
+            raise EngineError("NO_STS_VOICE")
+        state.voices.tts_ref(req.profile_id, None)
     if isinstance(req, SpeakOp):
         state.voices.tts_ref(req.profile_id, req.variant_id)
     if isinstance(req, (FilterOp, ConvertOp)) and not req.segments:
         raise EngineError("BAD_REQUEST", "chưa chọn đoạn nào")
-    if isinstance(req, FilterOp) and req.filter not in FILTERS:
+    if isinstance(req, FilterOp) and req.filter not in (*FILTERS, AI_DENOISE):
         raise EngineError("BAD_REQUEST", req.filter)
+    if isinstance(req, FilterOp) and req.filter == AI_DENOISE and denoise_key(state) is None:
+        state.catalog.require(ISOLATOR_ID)  # báo thiếu model khử nhiễu AI ngay
     if isinstance(req, NleOp) and req.out_dir is not None and not Path(req.out_dir).is_dir():
         raise EngineError("BAD_REQUEST", f"không có thư mục {req.out_dir}")
     timeline = getattr(req, "timeline", None)
@@ -278,7 +283,8 @@ def run_op(pid: str, req: EditOp, state: EngineState = Depends(get_state)) -> Jo
         ctx.job.result = _dispatch(state, ctx, pid, req)
         ctx.progress(1.0)
 
-    job = state.queue.submit("mix" if req.op in LIGHT else "edit", LABELS[req.op], run)
+    light = req.op in LIGHT and not (isinstance(req, FilterOp) and req.filter == AI_DENOISE)  # khử nhiễu AI cần GPU
+    job = state.queue.submit("mix" if light else "edit", LABELS[req.op], run)
     return JobRef(job_id=job.id)
 
 
